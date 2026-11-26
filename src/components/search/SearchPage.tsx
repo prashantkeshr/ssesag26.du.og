@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Fuse from 'fuse.js';
 import type { Media, Creator, MediaDivision, MediaType } from '@/types/index';
 import { MediaCard } from '@/components/media/MediaCard';

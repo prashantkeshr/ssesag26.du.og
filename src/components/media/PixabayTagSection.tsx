@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { MediaCard } from './MediaCard';
 import type { Media } from '@/types/index';
-import { useHiddenMedia } from '@/lib/hooks/useHiddenMedia';
 
 interface Props {
   tagSlug:  string;
@@ -53,8 +52,6 @@ export function PixabayTagSection({ tagSlug, tagLabel }: Props) {
   const [total, setTotal]   = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError]   = useState(false);
-  const hiddenIds = useHiddenMedia();
-
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -75,7 +72,7 @@ export function PixabayTagSection({ tagSlug, tagLabel }: Props) {
     return () => { cancelled = true; };
   }, [tagSlug]);
 
-  const visibleItems = hiddenIds.size > 0 ? items.filter(m => !hiddenIds.has(m.id)) : items;
+  const visibleItems = items;
 
   if (loading) {
     return (

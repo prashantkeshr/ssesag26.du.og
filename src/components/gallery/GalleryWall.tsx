@@ -1,8 +1,7 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Media } from '@/types/index';
 import { MediaCard }   from '@/components/media/MediaCard';
 import { SkeletonCard } from '@/components/ui/SkeletonCard';
-import { useHiddenMedia } from '@/lib/hooks/useHiddenMedia';
 
 interface Props {
   initialItems:     Media[];
@@ -91,11 +90,7 @@ export function GalleryWall({
   const [isShuffling, setIsShuffling] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [exhausted,   setExhausted]   = useState(false);
-  const hiddenIds = useHiddenMedia();
-  const visibleItems = useMemo(
-    () => hiddenIds.size > 0 ? items.filter(m => !hiddenIds.has(m.id)) : items,
-    [items, hiddenIds]
-  );
+  const visibleItems = items;
   const photoIdx = useRef(startChunk);
   const videoIdx = useRef(startChunk);
   const musicIdx = useRef(startChunk);
