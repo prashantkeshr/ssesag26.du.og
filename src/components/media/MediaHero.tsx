@@ -66,8 +66,9 @@ export function MediaHero({ media }: Props) {
     return <VideoPlayer data={media.data as VideoData} title={media.title} />;
   }
 
-  const imgData = media.data as ImageData;
-  const src     = imgData.previewUrl ?? imgData.thumbnailUrl;
+  const imgData   = media.data as ImageData;
+  const src       = imgData.previewUrl ?? imgData.thumbnailUrl;
+  const fallbackSrc = imgData.thumbnailUrl ?? src;
 
   const glowStyle: React.CSSProperties = ambientOn && ambientColor
     ? {
@@ -89,6 +90,10 @@ export function MediaHero({ media }: Props) {
             loading="eager"
             decoding="sync"
             className="w-full max-h-[78vh] object-contain"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (img.src !== fallbackSrc) img.src = fallbackSrc;
+            }}
           />
 
           {/* Expand hint */}

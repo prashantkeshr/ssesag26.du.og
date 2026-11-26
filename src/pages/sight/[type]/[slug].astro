@@ -20,8 +20,9 @@ function pbToMedia(item: any): Media {
   const views = item.stats?.views ?? item.views ?? 0;
   const title = item.title || `Free ${item.type ?? 'photo'}`;
   const desc  = item.description || `Free high-resolution ${item.type ?? 'photo'} of ${tags.slice(0, 3).join(', ')}. Download royalty-free — no attribution required.`;
-  const previewUrl = item.data?.previewUrl ?? item.thumbnail;
-  const fullUrl    = item.data?.fullUrl    ?? previewUrl;
+  // Tag-file items expose previewUrl/fullUrl as direct fields (no .data wrapper)
+  const previewUrl = item.data?.previewUrl ?? item.previewUrl ?? item.thumbnail;
+  const fullUrl    = item.data?.fullUrl    ?? item.fullUrl ?? previewUrl;
   const w = item.data?.width  ?? 640;
   const h = item.data?.height ?? 480;
   return {
@@ -193,7 +194,10 @@ if (!media) return Astro.redirect('/404');
 const imgData   = mediaKind === 'image' ? (media.data as ImageData) : null;
 const videoData = mediaKind === 'video' ? (media.data as any)       : null;
 const modelData = mediaKind === 'model' ? (media.data as any)       : null;
-const ogImage   = media.thumbnail ?? imgData?.previewUrl ?? imgData?.thumbnailUrl;
+// Use _640 CDN URL for og:image so link previews show a usable size; fall back to thumbnail
+const ogImage   = imgData?.previewUrl ?? imgData?.thumbnailUrl ?? media.thumbnail
+               ?? (mediaKind === 'video' ? videoData?.thumbnail : null)
+               ?? (mediaKind === 'model' ? modelData?.previewUrl : null);
 const primaryTag = isPb ? (media.tags[0] ?? media.category) : '';
 
 const licenseLabels: Record<string, string> = {

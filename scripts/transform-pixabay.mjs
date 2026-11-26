@@ -99,6 +99,18 @@ function cap(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+// Derive publicly-accessible CDN URLs from the _150 thumbnail.
+// Pixabay CDN serves _640 and _1280 sizes without auth unlike pixabay.com/get/ URLs.
+function deriveCdnUrls(thumbnailUrl) {
+  if (!thumbnailUrl || !thumbnailUrl.includes('_150.')) {
+    return { previewUrl: thumbnailUrl || '', fullUrl: thumbnailUrl || '' };
+  }
+  return {
+    previewUrl: thumbnailUrl.replace('_150.', '_640.'),
+    fullUrl:    thumbnailUrl.replace('_150.', '_1280.'),
+  };
+}
+
 function computeOrientation(w, h) {
   if (w > h * 1.1) return 'landscape';
   if (h > w * 1.1) return 'portrait';
@@ -184,8 +196,8 @@ for await (const line of rl) {
       aspectRatio:  aspect,
       format:       'jpg',
       thumbnailUrl: r.previewURL,
-      previewUrl:   r.webformatURL,
-      fullUrl:      r.largeImageURL,
+      previewUrl:   deriveCdnUrls(r.previewURL).previewUrl,
+      fullUrl:      deriveCdnUrls(r.previewURL).fullUrl,
       altText:      `${title} — free royalty-free download`,
       colors:       [],
     },
@@ -252,7 +264,8 @@ for (const { tag, slug } of topTagsList.slice(0, TAG_FILE_TAGS)) {
       thumbnail: r.thumbnail, thumbnailWidth: r.data?.width,
       thumbnailHeight: r.data?.height, orientation: r.orientation,
       tags: r.tags.slice(0, 6), views: r.stats.views,
-      previewUrl: r.data?.previewUrl,
+      previewUrl: r.data?.previewUrl,   // cdn _640 (already derived above)
+      fullUrl:    r.data?.fullUrl,      // cdn _1280
     }));
   writeFileSync(join(TAGS_DIR, `${slug}.json`), JSON.stringify({ tag, total: (tagMap.get(slug)||[]).length, items }));
   tagFilesWritten++;

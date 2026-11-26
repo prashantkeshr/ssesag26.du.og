@@ -39,13 +39,24 @@ export function MediaActions({ media }: Props) {
   }, []);
 
   const handleDownload = useCallback(() => {
-    const url = (media.data as { fullUrl?: string; previewUrl?: string }).fullUrl
-      ?? (media.data as { previewUrl?: string }).previewUrl;
+    const d = media.data as any;
+    // Audio: prefer downloadUrl (has server filename), fall back to streamUrl
+    // Video: prefer fullUrl (highest quality), fall back to streamUrl
+    // Image: prefer fullUrl, fall back to previewUrl then thumbnailUrl
+    const url = d.downloadUrl ?? d.fullUrl ?? d.streamUrl ?? d.previewUrl ?? d.thumbnailUrl;
     if (!url) { toast('No download available', 'error'); return; }
+
+    const isMedia = media.type === 'track' || media.type === 'video';
+    if (isMedia) {
+      // Cross-origin media: open in new tab (browser security prevents forced download)
+      window.open(url, '_blank', 'noopener,noreferrer');
+      toast('Opening file — right-click → Save as to download', 'info');
+      return;
+    }
     const ext = url.split('.').pop()?.split('?')[0] ?? 'jpg';
     const filename = `senses-${media.slug}.${ext}`;
     downloadFile(url, filename);
-  }, [media.data, media.slug]);
+  }, [media.data, media.slug, media.type]);
 
   return (
     <>

@@ -1,11 +1,10 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Fuse from 'fuse.js';
 import type { Media, Creator, MediaDivision, MediaType } from '@/types/index';
 import { MediaCard } from '@/components/media/MediaCard';
 import { mediaTypeLabel, formatCount } from '@/lib/utils/formatters';
 import { addSearchHistory } from '@/lib/utils/localState';
 import { SearchSuggestedSection } from './SearchSuggestedSection';
-import { useHiddenMedia } from '@/lib/hooks/useHiddenMedia';
 
 // Converts a raw tag-file item into the Media shape SearchPage can render
 function tagItemToMedia(item: any): Media {
@@ -81,11 +80,7 @@ export function SearchPage({ media, creators }: Props) {
   const [pbTotal,   setPbTotal]   = useState(0);
   const [pbTagSlug, setPbTagSlug] = useState('');
 
-  const hiddenIds = useHiddenMedia();
-  const visiblePbItems = useMemo(
-    () => hiddenIds.size > 0 ? pbItems.filter(m => !hiddenIds.has(m.id)) : pbItems,
-    [pbItems, hiddenIds]
-  );
+  const visiblePbItems = pbItems;
 
   const creatorMap = useMemo(
     () => Object.fromEntries(creators.map(c => [c.id, c])),
@@ -147,7 +142,6 @@ export function SearchPage({ media, creators }: Props) {
     } else {
       items = fuse.search(query).map(r => r.item);
     }
-    if (hiddenIds.size > 0)    items = items.filter(m => !hiddenIds.has(m.id));
     if (division !== 'all')   items = items.filter(m => m.division === division);
     if (typeFilter !== 'all') items = items.filter(m => m.type === typeFilter);
 
@@ -485,7 +479,7 @@ export function SearchPage({ media, creators }: Props) {
         <SearchSuggestedSection
           query={query.trim()}
           primaryTagSlug={pbTagSlug}
-          excludeIds={[...results.map(m => m.id), ...visiblePbItems.map(m => m.id), ...hiddenIds]}
+          excludeIds={[...results.map(m => m.id), ...visiblePbItems.map(m => m.id)]}
         />
       )}
     </div>
