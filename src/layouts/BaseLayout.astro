@@ -6,18 +6,22 @@ import { InstallPrompt }   from '@/components/pwa/InstallPrompt';
 import { ToastContainer }  from '@/components/ui/ToastContainer';
 
 interface Props {
-  title:           string;
-  description:     string;
-  canonical?:      string;
-  ogImage?:        string;
-  ogType?:         string;
-  noIndex?:        boolean;
-  schema?:         object;
-  bodyClass?:      string;
-  noFooter?:       boolean;
-  bingVerify?:     string;
-  googleVerify?:   string;
-  yandexVerify?:   string;
+  title:              string;
+  description:        string;
+  canonical?:         string;
+  ogImage?:           string;
+  ogType?:            string;
+  noIndex?:           boolean;
+  schema?:            object;
+  bodyClass?:         string;
+  noFooter?:          boolean;
+  bingVerify?:        string;
+  googleVerify?:      string;
+  yandexVerify?:      string;
+  /** If set, adds a Twitter player card pointing to this URL (video/audio embed) */
+  twitterPlayer?:     string;
+  twitterPlayerWidth?:  number;
+  twitterPlayerHeight?: number;
 }
 
 const {
@@ -33,6 +37,9 @@ const {
   bingVerify,
   googleVerify,
   yandexVerify,
+  twitterPlayer,
+  twitterPlayerWidth  = 1280,
+  twitterPlayerHeight = 720,
 } = Astro.props;
 
 const siteUrl  = 'https://senses.dhurta.org';
@@ -105,16 +112,21 @@ const fullTitle = title.includes('Senses') ? title : `${title} — Senses`;
   <meta property="og:image:width"  content="1672" />
   <meta property="og:image:height" content="940" />
   <meta property="og:image:alt"    content={fullTitle} />
-  <meta property="og:site_name"    content="Senses" />
+  <meta property="og:site_name"    content="SENSES" />
   <meta property="og:locale"       content="en_US" />
 
   <!-- Twitter -->
-  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:card"        content={twitterPlayer ? 'player' : 'summary_large_image'} />
   <meta name="twitter:site"        content="@senses_dhurta" />
   <meta name="twitter:title"       content={fullTitle} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image"       content={ogImg} />
   <meta name="twitter:image:alt"   content={fullTitle} />
+  {twitterPlayer && <>
+    <meta name="twitter:player"        content={twitterPlayer} />
+    <meta name="twitter:player:width"  content={String(twitterPlayerWidth)} />
+    <meta name="twitter:player:height" content={String(twitterPlayerHeight)} />
+  </>}
 
   <!-- PWA -->
   <link rel="manifest"     href="/manifest.json" />
@@ -137,7 +149,7 @@ const fullTitle = title.includes('Senses') ? title : `${title} — Senses`;
       {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
-        "name": "Senses",
+        "name": "SENSES",
         "url": siteUrl,
         "description": "A premium media discovery platform for visual and audio content.",
         "publisher": { "@id": `${siteUrl}/#organization` },
@@ -150,7 +162,7 @@ const fullTitle = title.includes('Senses') ? title : `${title} — Senses`;
       {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
-        "name": "Senses",
+        "name": "SENSES",
         "url": siteUrl,
         "logo": {
           "@type": "ImageObject",

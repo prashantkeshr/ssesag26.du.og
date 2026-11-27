@@ -26,7 +26,7 @@ export default function CreatorsRow({ creators }: CreatorsRowProps) {
         {creators.map(creator => (
           <a
             key={creator.id}
-            href={`/creator/${creator.username}`}
+            href={`/creator/${creator.id}`}
             className="flex-shrink-0 w-[180px] md:w-[200px] group"
           >
             <div className="rounded-2xl overflow-hidden bg-senses-surface border border-senses-border

@@ -332,10 +332,11 @@ function initModelPage() {
   if (mv) {
     mv.addEventListener('error', launchThree);
     mv.addEventListener('load', function() {
+      started = true;
       if (hintEl) hintEl.textContent = 'Drag to orbit · Scroll to zoom · Two-finger pan';
     });
   }
-  setTimeout(function() { if (!started) launchThree(); }, 8000);
+  setTimeout(function() { if (!started) launchThree(); }, 15000);
 }
 
 if (document.readyState === 'loading') {
@@ -367,6 +368,9 @@ if (document.readyState === 'loading') {
   description={media.seo.description}
   ogImage={ogImage}
   ogType={mediaKind === 'video' ? 'video.other' : 'article'}
+  twitterPlayer={mediaKind === 'video' && videoData?.streamUrl ? pageUrl : undefined}
+  twitterPlayerWidth={videoData?.width ?? 1280}
+  twitterPlayerHeight={videoData?.height ?? 720}
   schema={{
     "@context": "https://schema.org",
     "@graph": [
@@ -452,7 +456,7 @@ if (document.readyState === 'loading') {
 
       <!-- ── 3D MODEL VIEWER ────────────────────────────────────────────────── -->
       {mediaKind === 'model' && modelData && (
-        <div id="model-viewer-wrap" class="mb-6 rounded-xl overflow-hidden bg-senses-surface border border-senses-border shadow-xl shadow-black/30">
+        <div id="model-viewer-wrap" class="mb-3 rounded-xl overflow-hidden bg-senses-surface border border-senses-border shadow-xl shadow-black/30">
           <div class="relative" style="height: min(75vh, 600px);">
             <!-- model-viewer: works when CDN allows GLB access -->
             <model-viewer
@@ -483,6 +487,24 @@ if (document.readyState === 'loading') {
               class="absolute inset-0 hidden"
             ></div>
           </div>
+        </div>
+        <!-- Open 3D Model action strip -->
+        <div class="mb-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-senses-surface/50 border border-senses-border">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4 text-senses-text-3 flex-shrink-0">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>
+          </svg>
+          <span class="text-senses-text-3 text-xs flex-1">3D model — interact above, or open the raw file in a compatible viewer</span>
+          <a
+            href={modelData.modelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-senses-surface border border-senses-border text-senses-text-2 hover:text-senses-text hover:border-senses-border-2 text-xs transition-all"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-3.5 h-3.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+            </svg>
+            Open .glb
+          </a>
         </div>
       )}
 

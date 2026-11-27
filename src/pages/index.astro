@@ -11,9 +11,9 @@ import { ForYouSection }    from '@/components/personalization/ForYouSection';
 import { RecentlyViewed }   from '@/components/personalization/RecentlyViewed';
 import { BannerAd }         from '@/components/ads/AdSlot';
 import { provider } from '@/lib/providers/index';
-import { readFileSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
-import type { Media } from '@/types/index';
+import type { Media, Creator } from '@/types/index';
 
 // Parallel data fetching
 const [trending, featured, editorsPicks, latest, creators, categories, collections, allMedia] = await Promise.all([
@@ -26,6 +26,36 @@ const [trending, featured, editorsPicks, latest, creators, categories, collectio
   provider.getCollections(),
   provider.getMedia({}),
 ]);
+
+// Load Pixabay top creators for the home strip
+function loadPbCreators(n: number): Creator[] {
+  try {
+    const f = join(process.cwd(), 'src', 'data', 'pb', 'creators-index.json');
+    if (!existsSync(f)) return [];
+    const all: any[] = JSON.parse(readFileSync(f, 'utf-8'));
+    return all
+      .filter((c: any) => c.avatar && c.displayName !== 'Unknown')
+      .slice(0, n)
+      .map((c: any) => ({
+        id:          c.id,
+        username:    c.username,
+        displayName: c.displayName,
+        avatar:      c.avatar,
+        bio:         `Free ${(c.specialties || []).slice(0, 2).join(', ')} content — no attribution required.`,
+        specialties: c.specialties || [],
+        location:    '',
+        website:     '',
+        featured:    c.featured || false,
+        verified:    c.verified || false,
+        joinedAt:    '',
+        stats: {
+          mediaCount: c.stats.mediaCount,
+          totalViews: c.stats.totalViews,
+          followers:  c.stats.followers,
+        },
+      })) as Creator[];
+  } catch { return []; }
+}
 
 // Build-time initial pool for "Discover More" — interleave photos, videos, music
 function readChunk(rel: string): any[] {
@@ -143,7 +173,7 @@ const schema = {
 
     <!-- Rising Creators -->
     <div class="border-t border-senses-border">
-      <CreatorsRow creators={creators.filter(c => c.featured)} client:load />
+      <CreatorsRow creators={loadPbCreators(12)} client:load />
     </div>
 
     <!-- HEARING: Featured -->

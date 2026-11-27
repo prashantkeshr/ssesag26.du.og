@@ -1,117 +1,160 @@
 ﻿---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { provider } from '@/lib/providers';
-const featured = await provider.getCreators(6);
-const featuredCreators = featured.filter(c => c.featured);
+import { readFileSync, existsSync } from 'fs';
+import { join } from 'path';
+
+const PB_INDEX = join(process.cwd(), 'src', 'data', 'pb', 'creators-index.json');
+
+function loadCreators(limit = 60) {
+  try {
+    if (!existsSync(PB_INDEX)) return [];
+    const all: any[] = JSON.parse(readFileSync(PB_INDEX, 'utf-8'));
+    return all
+      .filter((c: any) => c.avatar && c.displayName !== 'Unknown')
+      .slice(0, limit);
+  } catch { return []; }
+}
+
+function fmtCount(n: number) {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000)     return `${(n / 1_000).toFixed(0)}K`;
+  return String(n);
+}
+
+const creators = loadCreators(60);
+const stats = {
+  total:   creators.length,
+  verified: creators.filter((c: any) => c.verified).length,
+  views:   creators.reduce((a: number, c: any) => a + (c.stats?.totalViews || 0), 0),
+};
 ---
 
 <BaseLayout
-  title="Creators — Senses"
-  description="Join the Senses creator program. Share your photography, music, illustration, and sound design with a global audience."
+  title="Creators — SENSES"
+  description="Discover the photographers, videographers, musicians, and artists whose work powers SENSES. Browse 500+ free-to-use contributors."
   schema={{
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Creators — Senses",
-    "description": "Join the Senses creator program. Share your photography, music, illustration, and sound design with a global audience.",
-    "url": "https://senses.dhurta.org/creators",
-    "mainEntity": {
-      "@type": "Organization",
-      "name": "Senses Creator Program",
-      "description": "Senses features original work from photographers, videographers, musicians, illustrators, and sound designers.",
-      "email": "creators@senses.dhurta.org",
-    },
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Creators — SENSES",
+        "description": "Discover the photographers, videographers, musicians, and artists whose work powers SENSES.",
+        "url": "https://senses.dhurta.org/creators",
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "SENSES",   "item": "https://senses.dhurta.org" },
+          { "@type": "ListItem", "position": 2, "name": "Creators", "item": "https://senses.dhurta.org/creators" },
+        ],
+      },
+    ],
   }}
 >
   <div class="pt-[var(--nav-height)] pb-24">
 
     <!-- Hero -->
-    <div class="max-w-[800px] mx-auto px-4 md:px-8 pt-20 pb-16 text-center">
-      <p class="text-senses-text-3 text-xs tracking-widest uppercase mb-4">Creator Program</p>
-      <h1 class="text-display-xl text-senses-text leading-tight mb-6">
-        Your work deserves<br class="hidden sm:block" /> to be discovered.
-      </h1>
-      <p class="text-senses-text-2 text-lg leading-relaxed max-w-2xl mx-auto">
-        Senses features original work from photographers, videographers, musicians, illustrators,
-        and sound designers. Apply to become a featured creator.
-      </p>
-    </div>
-
-    <div class="border-t border-senses-border" />
-
-    <!-- Featured creators strip -->
-    {featuredCreators.length > 0 && (
-      <div class="max-w-[800px] mx-auto px-4 md:px-8 py-12">
-        <p class="text-senses-text-3 text-xs tracking-widest uppercase mb-6 font-medium">Featured Creators</p>
-        <div class="flex flex-wrap gap-4">
-          {featuredCreators.map(c => (
-            <a href={`/creator/${c.id}`} class="flex items-center gap-3 px-4 py-3 rounded-xl bg-senses-surface border border-senses-border hover:border-senses-border-2 transition-all group">
-              <img src={c.avatar} alt={c.displayName} class="w-8 h-8 rounded-lg object-cover" />
-              <div>
-                <p class="text-senses-text-2 text-sm group-hover:text-senses-text transition-colors">{c.displayName}</p>
-                <p class="text-senses-text-3 text-[10px]">@{c.username}</p>
-              </div>
-            </a>
+    <div class="max-w-[1440px] mx-auto px-4 md:px-8 pt-14 pb-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="text-senses-text-3 text-xs tracking-widest uppercase mb-3">Contributors</p>
+          <h1 class="text-display-lg text-senses-text leading-tight">
+            The creators behind<br class="hidden sm:block" /> the content
+          </h1>
+          <p class="text-senses-text-2 text-sm mt-3 max-w-xl leading-relaxed">
+            Every image, video, and track on SENSES is contributed by independent artists —
+            free to download, royalty-free, no attribution required.
+          </p>
+        </div>
+        <div class="flex gap-8 flex-shrink-0 pb-1">
+          {[
+            [fmtCount(creators.length * 2), 'creators'],
+            [fmtCount(stats.views), 'total views'],
+            [fmtCount(stats.verified), 'verified'],
+          ].map(([n, l]) => (
+            <div class="text-right">
+              <p class="text-senses-text text-2xl font-light">{n}</p>
+              <p class="text-senses-text-3 text-[10px] uppercase tracking-widest">{l}</p>
+            </div>
           ))}
         </div>
       </div>
-    )}
 
-    <div class="border-t border-senses-border" />
-
-    <!-- What we're looking for -->
-    <div class="max-w-[800px] mx-auto px-4 md:px-8 py-16">
-      <h2 class="text-senses-text-3 text-xs tracking-widest uppercase mb-8 font-medium">What We Look For</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {[
-          { div: 'sight', label: 'Visual Creators', items: ['Original photography and videography', 'Digital illustration and concept art', 'Motion graphics and experimental video', 'Wallpaper and texture design'] },
-          { div: 'hearing', label: 'Audio Creators', items: ['Original music composition', 'Ambient and atmospheric soundscapes', 'Lo-fi loops and instrumental tracks', 'Field recordings and sound design'] },
-        ].map(({ div, label, items }) => (
-          <div class={`p-6 rounded-2xl bg-senses-surface border ${div === 'sight' ? 'border-senses-sight/20' : 'border-senses-hearing/20'}`}>
-            <p class={`text-xs tracking-widest uppercase font-medium mb-4 ${div === 'sight' ? 'text-senses-sight' : 'text-senses-hearing'}`}>{label}</p>
-            <ul class="space-y-2">
-              {items.map(item => (
-                <li class="flex items-start gap-2 text-senses-text-3 text-sm">
-                  <span class={`mt-1.5 w-1 h-1 rounded-full flex-shrink-0 ${div === 'sight' ? 'bg-senses-sight' : 'bg-senses-hearing'}`} />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <!-- Creator grid -->
+      {creators.length > 0 ? (
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+          {creators.map((c: any) => (
+            <a
+              href={`/creator/${c.id}`}
+              class="group p-4 rounded-2xl bg-senses-surface border border-senses-border hover:border-senses-border-2 hover:-translate-y-0.5 transition-all duration-200 flex flex-col items-center text-center"
+            >
+              <div class="relative mb-3">
+                <img
+                  src={c.avatar}
+                  alt={c.displayName}
+                  loading="lazy"
+                  width={56}
+                  height={56}
+                  class="w-14 h-14 rounded-full object-cover ring-2 ring-senses-border group-hover:ring-senses-border-2 transition-all"
+                  onerror={`this.src='https://picsum.photos/seed/${c.username}/56/56'`}
+                />
+                {c.verified && (
+                  <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-senses-bg border border-senses-border flex items-center justify-center">
+                    <svg viewBox="0 0 12 12" fill="currentColor" class="w-2.5 h-2.5 text-senses-accent">
+                      <path fill-rule="evenodd" d="M6 1a5 5 0 1 0 0 10A5 5 0 0 0 6 1Zm2.47 3.72L5.5 7.69 3.53 5.72a.5.5 0 1 0-.71.71l2.25 2.25a.5.5 0 0 0 .71 0l3.25-3.25a.5.5 0 0 0-.71-.71Z" clip-rule="evenodd"/>
+                    </svg>
+                  </span>
+                )}
+              </div>
+              <p class="text-senses-text text-xs font-medium leading-tight line-clamp-1 mb-0.5">
+                {c.displayName}
+              </p>
+              <p class="text-senses-text-3 text-[10px] mb-2">{fmtCount(c.stats?.mediaCount || 0)} works</p>
+              {c.specialties?.length > 0 && (
+                <p class="text-senses-text-3 text-[9px] leading-snug line-clamp-1">
+                  {c.specialties.slice(0, 2).join(' · ')}
+                </p>
+              )}
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="py-20 text-center">
+          <p class="text-senses-text-3">Creator index not yet built.</p>
+          <p class="text-senses-text-3 text-sm mt-1">Run <code class="text-senses-accent">node scripts/build-creator-index.mjs</code></p>
+        </div>
+      )}
     </div>
 
     <div class="border-t border-senses-border" />
 
-    <!-- Benefits -->
-    <div class="max-w-[800px] mx-auto px-4 md:px-8 py-16">
-      <h2 class="text-senses-text-3 text-xs tracking-widest uppercase mb-8 font-medium">Creator Benefits</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        {[
-          ['Attribution', 'Your name and profile are always displayed with your work. We never strip creator credit.'],
-          ['Licensing control', 'You choose the license for each piece — CC0, Creative Commons, or commercial terms.'],
-          ['Discovery', 'Featured creators appear in search, on the home page, and in cross-sensory collections.'],
-        ].map(([title, body]) => (
-          <div class="p-5 rounded-xl bg-senses-surface border border-senses-border">
-            <p class="text-senses-text text-sm font-medium mb-2">{title}</p>
-            <p class="text-senses-text-3 text-sm leading-relaxed">{body}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <div class="border-t border-senses-border" />
-
-    <!-- Application form (static — real form handled server-side in v2) -->
-    <div class="max-w-[600px] mx-auto px-4 md:px-8 py-16">
-      <h2 class="text-senses-text text-xl font-light mb-2 text-center">Apply to join</h2>
-      <p class="text-senses-text-3 text-sm text-center mb-8">
-        Applications are reviewed within 2–3 weeks. We accept creators on a rolling basis.
+    <!-- Creator program section -->
+    <div class="max-w-[800px] mx-auto px-4 md:px-8 py-16 text-center">
+      <p class="text-senses-text-3 text-xs tracking-widest uppercase mb-4">Creator Program</p>
+      <h2 class="text-display-sm text-senses-text leading-tight mb-5">
+        Your work deserves to be discovered.
+      </h2>
+      <p class="text-senses-text-2 text-base leading-relaxed max-w-xl mx-auto mb-10">
+        SENSES features original work from photographers, videographers, musicians, illustrators,
+        and sound designers. All content is royalty-free and free for commercial use.
       </p>
 
-      <div class="p-6 rounded-2xl bg-senses-surface border border-senses-border text-center">
-        <p class="text-senses-text-2 text-sm leading-relaxed mb-4">
-          Creator applications are handled via email in V1. Send your portfolio, a short bio, and preferred division to:
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-left mb-12">
+        {[
+          ['Attribution', 'Your name and profile are always displayed with your work.'],
+          ['Licensing control', 'Free licensing for all media — CC0 and Pixabay license.'],
+          ['Discovery', 'Featured creators appear in search, home page, and collections.'],
+        ].map(([t, b]) => (
+          <div class="p-5 rounded-xl bg-senses-surface border border-senses-border">
+            <p class="text-senses-text text-sm font-medium mb-2">{t}</p>
+            <p class="text-senses-text-3 text-sm leading-relaxed">{b}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="p-6 rounded-2xl bg-senses-surface border border-senses-border inline-block max-w-sm w-full">
+        <p class="text-senses-text-2 text-sm leading-relaxed mb-3">
+          Send your portfolio and a short bio to apply:
         </p>
         <a
           href="mailto:creators@senses.dhurta.org"
@@ -119,9 +162,7 @@ const featuredCreators = featured.filter(c => c.featured);
         >
           creators@senses.dhurta.org
         </a>
-        <p class="text-senses-text-3 text-xs mt-4">
-          Include 5–10 sample works and your social/portfolio links.
-        </p>
+        <p class="text-senses-text-3 text-xs mt-3">Include 5–10 sample works and your portfolio links.</p>
       </div>
     </div>
 
