@@ -256,11 +256,57 @@ if (isPb) {
               All Media <span class="text-senses-text-3 text-sm font-normal">· {sightItems.length} items</span>
             </h2>
           )}
-          <div class="masonry-grid">
-            {sightItems.map(item => (
-              <MediaCard client:visible media={item} creator={creator} />
-            ))}
-          </div>
+          {isPb ? (
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {sightItems.map((item: any) => (
+                <a
+                  href={`/${item.division}/${item.type}/${item.slug}`}
+                  class="group relative rounded-xl overflow-hidden bg-senses-surface border border-senses-border hover:border-senses-border-2 transition-all duration-200"
+                >
+                  <div class="aspect-square overflow-hidden bg-senses-surface-2">
+                    {item.thumbnail ? (
+                      <img
+                        src={item.thumbnail}
+                        alt={item.title}
+                        loading="lazy"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div class="w-full h-full flex items-center justify-center text-senses-text-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-8 h-8">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/>
+                        </svg>
+                      </div>
+                    )}
+                    {(item.type === 'video' || item.type === 'animation') && (
+                      <div class="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center">
+                          <svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-white ml-0.5">
+                            <path d="M8 5v14l11-7z"/>
+                          </svg>
+                        </div>
+                      </div>
+                    )}
+                    {item.type === 'model' && (
+                      <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/50 backdrop-blur-sm text-white/70 text-[9px] font-medium tracking-wide">3D</div>
+                    )}
+                  </div>
+                  <div class="p-2.5">
+                    <p class="text-senses-text-2 text-[11px] line-clamp-2 leading-snug">{item.title}</p>
+                    {item.views > 0 && (
+                      <p class="text-senses-text-3 text-[10px] mt-1">{formatCount(item.views)} views</p>
+                    )}
+                  </div>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div class="masonry-grid">
+              {sightItems.map(item => (
+                <MediaCard client:visible media={item} creator={creator} />
+              ))}
+            </div>
+          )}
         </section>
       )}
 
@@ -279,11 +325,49 @@ if (isPb) {
               All Media <span class="text-senses-text-3 text-sm font-normal">· {hearingItems.length} items</span>
             </h2>
           )}
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-            {hearingItems.map(item => (
-              <MediaCard client:visible media={item} creator={creator} layout="grid" />
-            ))}
-          </div>
+          {isPb ? (
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {hearingItems.map((item: any) => (
+                <a
+                  href={`/${item.division}/${item.type}/${item.slug}`}
+                  class="group flex items-center gap-3 p-3 rounded-xl bg-senses-surface border border-senses-border hover:border-senses-hearing/50 hover:bg-senses-surface-2 transition-all duration-200"
+                >
+                  {item.thumbnail ? (
+                    <img
+                      src={item.thumbnail}
+                      alt={item.title}
+                      loading="lazy"
+                      class="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                    />
+                  ) : (
+                    <div class="w-12 h-12 rounded-lg bg-senses-surface-2 flex items-center justify-center flex-shrink-0">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-5 h-5 text-senses-hearing">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9v6M12 6v12M15 9v6M6 10.5v3M18 10.5v3"/>
+                      </svg>
+                    </div>
+                  )}
+                  <div class="min-w-0">
+                    <p class="text-senses-text-2 text-xs font-medium line-clamp-1 group-hover:text-senses-text transition-colors">{item.title}</p>
+                    {item.views > 0 && (
+                      <p class="text-senses-text-3 text-[10px] mt-0.5">{formatCount(item.views)} plays</p>
+                    )}
+                    {item.tags?.length > 0 && (
+                      <p class="text-senses-text-3 text-[10px] line-clamp-1">{item.tags.slice(0,2).join(' · ')}</p>
+                    )}
+                  </div>
+                  <svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-senses-hearing/50 group-hover:text-senses-hearing flex-shrink-0 ml-auto transition-colors">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {hearingItems.map(item => (
+                <MediaCard client:visible media={item} creator={creator} layout="grid" />
+              ))}
+            </div>
+          )}
         </section>
       )}
     </div>
