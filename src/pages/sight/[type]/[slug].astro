@@ -138,6 +138,18 @@ export async function getStaticPaths() {
     }
   } catch { /* absent */ }
 
+  // Legacy pages: previously crawled/indexed items that dropped out of the current top-N chunks
+  try {
+    const legacyDir = join(root, 'src', 'data', 'pb', 'legacy');
+    for (const file of readdirSync(legacyDir)) {
+      if (!file.endsWith('.json')) continue;
+      const items: any[] = JSON.parse(readFileSync(join(legacyDir, file), 'utf-8'));
+      for (const item of items) {
+        if (item.slug && !pbMap.has(item.slug)) pbMap.set(item.slug, item);
+      }
+    }
+  } catch { /* absent */ }
+
   // Pixabay 3D models (single all.json)
   try {
     const models: any[] = JSON.parse(readFileSync(join(root, 'public', 'data', 'pb', '3d', 'all.json'), 'utf-8'));

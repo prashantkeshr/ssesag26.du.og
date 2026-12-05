@@ -76,6 +76,7 @@ export const GET: APIRoute = async () => {
 
   addPb(pbPhotos, 'sight');
   addPb(pbVideos, 'sight');
+  addPb(readChunkDir(join(root, 'src', 'data', 'pb', 'legacy')), 'sight');
   addPb(pb3d,     'sight');
   addPb(pbMusic,  'hearing');
 
