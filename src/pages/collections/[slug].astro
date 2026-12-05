@@ -107,7 +107,7 @@ const hearingItems = validItems.filter(m => m.division === 'hearing');
           <div class="flex flex-wrap gap-1.5">
             {collection.tags.map(tag => (
               <a
-                href={`/search?q=${encodeURIComponent(tag)}`}
+                href={`/search?q=${encodeURIComponent(tag)}`} rel="nofollow"
                 class="px-2.5 py-1 rounded-lg text-xs bg-senses-surface border border-senses-border text-senses-text-3 hover:text-senses-text transition-all"
               >
                 {tag}

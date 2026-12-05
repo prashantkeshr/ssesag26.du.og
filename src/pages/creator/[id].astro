@@ -208,7 +208,7 @@ if (isPb) {
           <div class="flex flex-wrap gap-1.5 flex-1">
             {creator.specialties.map(s => (
               <a
-                href={`/search?q=${encodeURIComponent(s)}`}
+                href={`/search?q=${encodeURIComponent(s)}`} rel="nofollow"
                 class="px-2.5 py-1 rounded-lg text-xs bg-senses-surface border border-senses-border text-senses-text-3 hover:text-senses-text hover:border-senses-border-2 transition-all"
               >
                 {s}

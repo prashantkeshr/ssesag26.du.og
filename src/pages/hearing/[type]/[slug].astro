@@ -303,7 +303,7 @@ const artistLabel = (isPb ? (media as any).creatorName : creator?.displayName) ?
               <div class="flex flex-wrap gap-1.5">
                 {media.tags.slice(0, 20).map(tag => (
                   <a
-                    href={`/search?q=${encodeURIComponent(tag)}`}
+                    href={`/search?q=${encodeURIComponent(tag)}`} rel="nofollow"
                     class="px-2.5 py-1 rounded-lg text-xs bg-senses-surface border border-senses-border text-senses-text-3 hover:border-senses-hearing/40 hover:text-senses-hearing transition-all capitalize"
                   >
                     {tag}

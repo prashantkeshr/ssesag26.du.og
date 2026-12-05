@@ -411,7 +411,7 @@ if (document.readyState === 'loading') {
         "width": imgData?.width ?? undefined,
         "height": imgData?.height ?? undefined,
         "encodingFormat": "image/jpeg",
-        "creator": creatorLabel !== 'Unknown' ? { "@type": "Person", "name": creatorLabel } : undefined,
+        "creator": { "@type": creatorLabel !== 'Unknown' ? "Person" : "Organization", "name": creatorLabel !== 'Unknown' ? creatorLabel : "Pixabay Contributor" },
         "creditText": creatorLabel,
         "copyrightNotice": "Free for commercial use – no attribution required",
         "license": "https://pixabay.com/service/license-summary/",
@@ -577,7 +577,7 @@ if (document.readyState === 'loading') {
               <h2 class="text-senses-text-3 text-xs tracking-widest uppercase mb-3 font-medium">Tags</h2>
               <div class="flex flex-wrap gap-1.5">
                 {media.tags.slice(0, 25).map(tag => (
-                  <a href={tagHref(tag)}
+                  <a href={tagHref(tag)} rel={tagHref(tag).startsWith('/search') ? 'nofollow' : undefined}
                     class="px-2.5 py-1 rounded-lg text-xs bg-senses-surface border border-senses-border text-senses-text-3 hover:border-senses-border-2 hover:text-senses-text-2 transition-all capitalize"
                   >{tag}</a>
                 ))}

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import type { Media, Creator } from '@/types/index';
 import { TypeBadge } from '@components/ui/Badge';
 import { formatCount, formatDuration } from '@lib/utils/formatters';
@@ -59,6 +59,8 @@ export function MediaCard({ media, creator, layout = 'masonry' }: MediaCardProps
   const [saved, setSaved]       = useState(state.savedMediaIds.includes(media.id));
   const [imgError, setImgError] = useState(false);
   const [videoActive, setVideoActive] = useState(false);
+  // Preview <video> is mounted only after first hover so listing pages never ship video tags in static HTML
+  const [videoMounted, setVideoMounted] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const cardRef  = useRef<HTMLAnchorElement>(null);
 
@@ -84,11 +86,15 @@ export function MediaCard({ media, creator, layout = 'masonry' }: MediaCardProps
   }, [isModel]);
 
   const handleMouseEnter = useCallback(() => {
-    if (isVideo && videoRef.current) {
+    if (media.type === 'video') {
+      setVideoMounted(true);
       setVideoActive(true);
-      videoRef.current.play().catch(() => {});
     }
-  }, []);
+  }, [media.type]);
+
+  useEffect(() => {
+    if (videoMounted && videoActive) videoRef.current?.play().catch(() => {});
+  }, [videoMounted, videoActive]);
 
   const handleMouseLeave = useCallback(() => {
     if (isVideo && videoRef.current) {
@@ -160,7 +166,7 @@ export function MediaCard({ media, creator, layout = 'masonry' }: MediaCardProps
         )}
 
         {/* Video preview — loads on first hover, plays muted */}
-        {isVideo && streamUrl && (
+        {isVideo && streamUrl && videoMounted && (
           <video
             ref={videoRef}
             src={streamUrl}

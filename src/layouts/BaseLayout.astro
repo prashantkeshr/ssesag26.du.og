@@ -45,6 +45,21 @@ const {
 const siteUrl  = 'https://senses.dhurta.org';
 const fullUrl  = canonical ?? new URL(Astro.url.pathname, siteUrl).toString();
 const ogImg    = ogImage ?? `${siteUrl}/og-default.png`;
+
+// Page URLs in JSON-LD must match the trailing-slash canonical form served by GitHub Pages
+const URL_KEYS = new Set(['url', 'item', 'embedUrl', 'acquireLicensePage']);
+function slashify(v: string): string {
+  if (!v.startsWith(siteUrl + '/') || v.includes('?') || v.includes('#') || v.endsWith('/')) return v;
+  return /\.[a-z0-9]{2,5}$/i.test(v.split('/').pop() ?? '') ? v : v + '/';
+}
+function normalizeSchema(node: any): any {
+  if (Array.isArray(node)) return node.map(normalizeSchema);
+  if (node && typeof node === 'object') {
+    return Object.fromEntries(Object.entries(node).map(([k, v]) =>
+      [k, typeof v === 'string' && URL_KEYS.has(k) ? slashify(v) : normalizeSchema(v)]));
+  }
+  return node;
+}
 const fullTitle = title.includes('Senses') ? title : `${title} — Senses`;
 ---
 
@@ -140,7 +155,7 @@ const fullTitle = title.includes('Senses') ? title : `${title} — Senses`;
 
   <!-- Structured data -->
   {schema && (
-    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(normalizeSchema(schema))} />
   )}
 
   <script type="application/ld+json" set:html={JSON.stringify({

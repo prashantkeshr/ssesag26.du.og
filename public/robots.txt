@@ -12,5 +12,9 @@ Disallow: /senses-radio
 Disallow: /api
 Disallow: /offline
 
+# Internal search result pages are crawl noise (canonicalise to /search)
+Disallow: /search?
+Disallow: /search/?
+
 # Sitemap
 Sitemap: https://senses.dhurta.org/sitemap.xml
