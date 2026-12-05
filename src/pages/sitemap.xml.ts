@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { provider } from '@/lib/providers';
 import topTagsRaw from '@data/pb/top-tags.json';
+import { slugifyTag } from '@/lib/utils/formatters';
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
@@ -19,7 +20,7 @@ function url(
     return `    <image:image>\n      <image:loc>${escXml(img.loc)}</image:loc>\n      <image:title>${escXml(img.title)}</image:title>${licLine}\n    </image:image>`;
   }).join('\n');
   const imgBlock = imgTags ? `\n${imgTags}` : '';
-  return `  <url>\n    <loc>${SITE}${path}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>${imgBlock}\n  </url>`;
+  return `  <url>\n    <loc>${SITE}${path === '/' || path.endsWith('/') ? path : path + '/'}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>${imgBlock}\n  </url>`;
 }
 
 function escXml(s: string) {
@@ -157,7 +158,7 @@ export const GET: APIRoute = async () => {
     // ── Tag pages: curated + top 2000 Pixabay tags ───────────────
     ...(() => {
       const tagSlugs = new Set<string>();
-      allTags.forEach(t => tagSlugs.add(encodeURIComponent(t)));
+      allTags.forEach(t => { const s = slugifyTag(t); if (s) tagSlugs.add(s); });
       topTagsRaw.forEach(({ slug }) => tagSlugs.add(slug));
       return [...tagSlugs].map(s =>
         url(`/tag/${s}`, { priority: '0.7', freq: 'weekly' })

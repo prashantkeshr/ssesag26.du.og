@@ -8,7 +8,8 @@ import { CommentsSection } from '@/components/social/CommentsSection';
 import { PixabayTagSection } from '@/components/media/PixabayTagSection';
 import { RelatedMedia }  from '@/components/media/RelatedMedia';
 import { provider }     from '@/lib/providers';
-import { formatCount, formatDate, formatDuration } from '@/lib/utils/formatters';
+import { formatCount, formatDate, formatDuration, slugifyTag } from '@/lib/utils/formatters';
+import topTagsRaw from '@data/pb/top-tags.json';
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import type { ImageData, Creator, Media } from '@/types/index';
@@ -199,6 +200,11 @@ const ogImage   = imgData?.previewUrl ?? imgData?.thumbnailUrl ?? media.thumbnai
                ?? (mediaKind === 'video' ? videoData?.thumbnail : null)
                ?? (mediaKind === 'model' ? modelData?.previewUrl : null);
 const primaryTag = isPb ? (media.tags[0] ?? media.category) : '';
+const tagSlugSet = new Set(topTagsRaw.map((t: any) => t.slug));
+const tagHref = (tag: string) => {
+  const s = slugifyTag(tag);
+  return tagSlugSet.has(s) || !isPb ? `/tag/${s}/` : `/search?q=${encodeURIComponent(tag)}`;
+};
 
 const licenseLabels: Record<string, string> = {
   cc0: 'CC0 Public Domain', 'cc-by': 'Creative Commons BY', 'cc-by-sa': 'Creative Commons BY-SA',
@@ -571,7 +577,7 @@ if (document.readyState === 'loading') {
               <h2 class="text-senses-text-3 text-xs tracking-widest uppercase mb-3 font-medium">Tags</h2>
               <div class="flex flex-wrap gap-1.5">
                 {media.tags.slice(0, 25).map(tag => (
-                  <a href={`/tag/${encodeURIComponent(tag)}`}
+                  <a href={tagHref(tag)}
                     class="px-2.5 py-1 rounded-lg text-xs bg-senses-surface border border-senses-border text-senses-text-3 hover:border-senses-border-2 hover:text-senses-text-2 transition-all capitalize"
                   >{tag}</a>
                 ))}

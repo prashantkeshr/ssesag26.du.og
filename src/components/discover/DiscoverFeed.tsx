@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Media, Creator, ImageData, AudioData, VideoData } from '@/types/index';
 import { toggleLike, toggleSave, getLocalState } from '@/lib/utils/localState';
-import { formatCount } from '@/lib/utils/formatters';
+import { formatCount, slugifyTag } from '@/lib/utils/formatters';
 import { ShareModal } from '@/components/ui/ShareModal';
 import { downloadFile } from '@/lib/utils/download';
 
@@ -651,7 +651,7 @@ function CardContent({
         )}
         <div className="flex flex-wrap gap-1.5">
           {m.tags.slice(0, 3).map(t => (
-            <a key={t} href={`/tag/${t}`}
+            <a key={t} href={`/tag/${slugifyTag(t)}/`}
               className="px-2 py-0.5 rounded-full border border-white/15 text-white/50 text-[10px] hover:text-white/80 hover:bg-white/10 transition-all"
               style={{ backdropFilter: 'blur(8px)', background: 'rgba(255,255,255,0.06)' }}
             >

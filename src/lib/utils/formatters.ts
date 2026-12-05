@@ -43,3 +43,7 @@ export function mediaTypeLabel(type: string): string {
 export function divisionLabel(division: string): string {
   return division === 'sight' ? 'SIGHT' : 'HEARING';
 }
+
+export function slugifyTag(t: string): string {
+  return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}

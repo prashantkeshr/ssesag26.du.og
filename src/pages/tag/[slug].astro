@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { MediaCard } from '@/components/media/MediaCard';
 import { provider }  from '@/lib/providers';
-import { slugToTitle } from '@/lib/utils/formatters';
+import { slugToTitle, slugifyTag } from '@/lib/utils/formatters';
 import topTagsRaw    from '@data/pb/top-tags.json';
 import { PixabayTagSection } from '@/components/media/PixabayTagSection';
 
@@ -13,7 +13,8 @@ export async function getStaticPaths() {
 
   // Curated tags (original slugs)
   allMedia.forEach(m => m.tags.forEach(t => {
-    if (!tagSet.has(t)) tagSet.set(t, { tag: t, count: 0 });
+    const s = slugifyTag(t);
+    if (s && !tagSet.has(s)) tagSet.set(s, { tag: t, count: 0 });
   }));
 
   // Pixabay top 2000 tags
@@ -35,7 +36,7 @@ const [allMedia, allCreators] = await Promise.all([
   provider.getCreators(50),
 ]);
 
-const curatedItems = allMedia.filter(m => m.tags.includes(tag) || m.tags.includes(slug));
+const curatedItems = allMedia.filter(m => m.tags.some(t => slugifyTag(t) === slug));
 const creatorMap   = Object.fromEntries(allCreators.map(c => [c.id, c]));
 const sightItems   = curatedItems.filter(m => m.division === 'sight');
 const hearingItems = curatedItems.filter(m => m.division === 'hearing');
@@ -55,13 +56,13 @@ const schema = {
       "@type": "WebPage",
       "name": seoTitle,
       "description": seoDesc,
-      "url": `https://senses.dhurta.org/tag/${slug}`,
+      "url": `https://senses.dhurta.org/tag/${slug}/`,
     },
     ...(pbCount > 0 ? [{
       "@type": "ImageGallery",
       "name": `Free ${tagTitle} Images`,
       "description": `${totalCount.toLocaleString()}+ free royalty-free ${displayTag} photos and images`,
-      "url": `https://senses.dhurta.org/tag/${slug}`,
+      "url": `https://senses.dhurta.org/tag/${slug}/`,
       "numberOfItems": totalCount,
     }] : []),
   ],
