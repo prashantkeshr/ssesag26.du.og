@@ -1,0 +1,33 @@
+---
+import type { RelatedItem } from '@/lib/utils/relatedIndex';
+
+interface Props { items: RelatedItem[]; heading: string; }
+const { items, heading } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="mb-14" aria-label={heading}>
+    <h2 class="text-senses-text text-sm font-medium mb-5">{heading}</h2>
+    <ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 list-none p-0 m-0">
+      {items.map(it => (
+        <li>
+          <a
+            href={`/${it.division}/${it.type}/${it.slug}/`}
+            class="group block rounded-xl overflow-hidden bg-senses-surface border border-senses-border hover:border-senses-border-2 transition-colors"
+          >
+            <img
+              src={it.thumb}
+              alt={it.name}
+              loading="lazy"
+              decoding="async"
+              width="320"
+              height="240"
+              class="w-full aspect-[4/3] object-cover bg-senses-surface-2 group-hover:scale-[1.03] transition-transform duration-300"
+            />
+            <span class="block px-2.5 py-2 text-[11px] leading-snug text-senses-text-2 group-hover:text-senses-text line-clamp-2">{it.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

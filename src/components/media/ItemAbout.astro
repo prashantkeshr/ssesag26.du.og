@@ -1,0 +1,60 @@
+---
+/**
+ * Server-rendered, fact-based description for a detail page. Only states data we
+ * actually hold (type, orientation, size, category, creator, tags, duration).
+ */
+interface Props {
+  name: string;
+  kind: 'photo' | 'vector' | 'illustration' | 'video' | 'model' | 'track';
+  creator?: string;
+  category?: string;
+  tags: string[];
+  orientation?: string;
+  width?: number;
+  height?: number;
+  durationSec?: number;
+  genre?: string;
+}
+const { name, kind, creator, category, tags, orientation, width, height, durationSec, genre } = Astro.props;
+
+const label: Record<string, string> = {
+  photo: 'photo', vector: 'vector graphic', illustration: 'illustration',
+  video: 'stock video', model: '3D model', track: 'music track',
+};
+const noun = label[kind] ?? kind;
+const catLabel = (category || genre || '').replace(/[-_]/g, ' ');
+const topTags = tags.slice(0, 8);
+
+function fmtDur(s: number) {
+  const m = Math.floor(s / 60); const r = Math.round(s % 60);
+  return `${m}:${String(r).padStart(2, '0')}`;
+}
+
+const facts: string[] = [];
+if (orientation && ['photo', 'vector', 'illustration', 'video'].includes(kind)) facts.push(`${orientation} orientation`);
+if (width && height && width > 1 && height > 1 && ['photo', 'vector', 'illustration', 'video'].includes(kind)) facts.push(`${width} × ${height} px preview`);
+if (durationSec && durationSec > 0) facts.push(`${fmtDur(durationSec)} long`);
+if (kind === 'model') facts.push('GLB format, ready for AR, VR and 3D workflows');
+
+const useCase: Record<string, string> = {
+  photo: 'websites, blog posts, social media, presentations and print',
+  vector: 'logos, UI mock-ups, posters, merchandise and print layouts',
+  illustration: 'articles, landing pages, slide decks and social posts',
+  video: 'intros, backgrounds, social clips and video projects',
+  model: 'games, product visualisation, AR/VR scenes and 3D prints',
+  track: 'videos, podcasts, streams, games and presentations',
+};
+---
+
+<section class="mb-14 max-w-[760px]" aria-label="About this item">
+  <h2 class="text-senses-text text-sm font-medium mb-3">About this free {noun}</h2>
+  <p class="text-senses-text-2 text-sm leading-relaxed mb-3">
+    “{name}” is a free {noun}{catLabel ? <> in the <strong>{catLabel}</strong> category</> : null}{creator ? <>, shared by <strong>{creator}</strong></> : null}.
+    {facts.length > 0 && <> Details: {facts.join(' · ')}.</>}
+    {topTags.length > 0 && <> Tags: {topTags.join(', ')}.</>}
+  </p>
+  <p class="text-senses-text-3 text-xs leading-relaxed">
+    Download it under the Pixabay License: free for personal and commercial use with no attribution required.
+    It works well for {useCase[kind] ?? 'creative projects'}. Browse the related {noun}s below to find similar free assets.
+  </p>
+</section>

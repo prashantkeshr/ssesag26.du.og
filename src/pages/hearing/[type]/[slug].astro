@@ -6,6 +6,9 @@ import { MediaCard }    from '@/components/media/MediaCard';
 import { TypeBadge }    from '@/components/ui/Badge';
 import { CommentsSection } from '@/components/social/CommentsSection';
 import { RelatedMedia }  from '@/components/media/RelatedMedia';
+import RelatedLinks from '@/components/media/RelatedLinks.astro';
+import ItemAbout from '@/components/media/ItemAbout.astro';
+import { getRelatedItems, cleanName } from '@/lib/utils/relatedIndex';
 import { provider }     from '@/lib/providers';
 import { formatCount, formatDate, formatDuration } from '@/lib/utils/formatters';
 import { readFileSync, readdirSync } from 'fs';
@@ -148,6 +151,7 @@ const licenseLabels: Record<string, string> = {
 const siteRoot   = 'https://senses.dhurta.org';
 const pageUrl    = `${siteRoot}/${media.division}/${media.type}/${media.slug}`;
 const streamUrl  = (media.data as any)?.streamUrl ?? '';
+const relatedTracks = getRelatedItems({ slug: media.slug, type: media.type, tags: media.tags }, 'hearing', 12);
 const artistLabel = (isPb ? (media as any).creatorName : creator?.displayName) ?? '';
 ---
 
@@ -501,6 +505,17 @@ const artistLabel = (isPb ? (media as any).creatorName : creator?.displayName) ?
           </div>
         </section>
       )}
+
+      <ItemAbout
+        name={cleanName(media.title) || media.title}
+        kind="track"
+        creator={artistLabel || undefined}
+        category={media.category}
+        tags={media.tags}
+        durationSec={durationSec}
+      />
+
+      <RelatedLinks items={relatedTracks} heading="More free music like this" />
 
       <!-- Related from Pixabay music chunks -->
       {isPb && (

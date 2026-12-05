@@ -7,6 +7,9 @@ import { TypeBadge }    from '@/components/ui/Badge';
 import { CommentsSection } from '@/components/social/CommentsSection';
 import { PixabayTagSection } from '@/components/media/PixabayTagSection';
 import { RelatedMedia }  from '@/components/media/RelatedMedia';
+import RelatedLinks from '@/components/media/RelatedLinks.astro';
+import ItemAbout from '@/components/media/ItemAbout.astro';
+import { getRelatedItems, cleanName } from '@/lib/utils/relatedIndex';
 import { provider }     from '@/lib/providers';
 import { formatCount, formatDate, formatDuration, slugifyTag } from '@/lib/utils/formatters';
 import topTagsRaw from '@data/pb/top-tags.json';
@@ -22,8 +25,11 @@ function pbToMedia(item: any): Media {
   const title = item.title || `Free ${item.type ?? 'photo'}`;
   const desc  = item.description || `Free high-resolution ${item.type ?? 'photo'} of ${tags.slice(0, 3).join(', ')}. Download royalty-free — no attribution required.`;
   // Tag-file items expose previewUrl/fullUrl as direct fields (no .data wrapper)
-  const previewUrl = item.data?.previewUrl ?? item.previewUrl ?? item.thumbnail;
-  const fullUrl    = item.data?.fullUrl    ?? item.fullUrl ?? previewUrl;
+  // Gated pixabay.com/get URLs must never reach <img>/<a>; derive from the CDN thumbnail instead
+  const safe = (u?: string) => (u && !/pixabay\.com\/get\//.test(u) ? u : undefined);
+  const thumbU = typeof item.thumbnail === 'string' ? item.thumbnail : undefined;
+  const previewUrl = safe(item.data?.previewUrl) ?? safe(item.previewUrl) ?? thumbU?.replace('_150.', '_640.') ?? thumbU;
+  const fullUrl    = safe(item.data?.fullUrl)    ?? safe(item.fullUrl)    ?? thumbU?.replace('_150.', '_1280.') ?? previewUrl;
   const w = item.data?.width  ?? 640;
   const h = item.data?.height ?? 480;
   return {
@@ -212,6 +218,10 @@ const ogImage   = imgData?.previewUrl ?? imgData?.thumbnailUrl ?? media.thumbnai
                ?? (mediaKind === 'video' ? videoData?.thumbnail : null)
                ?? (mediaKind === 'model' ? modelData?.previewUrl : null);
 const primaryTag = isPb ? (media.tags[0] ?? media.category) : '';
+const relatedItems = getRelatedItems({ slug: media.slug, type: media.type, tags: media.tags }, 'sight', 12);
+const realW = (pbItem as any)?.data?.width ?? (pbItem as any)?.thumbnailWidth;
+const realH = (pbItem as any)?.data?.height ?? (pbItem as any)?.thumbnailHeight;
+const kindLabel: Record<string, string> = { photo: 'photos', vector: 'vectors', illustration: 'illustrations', video: 'videos', model: '3D models' };
 const tagSlugSet = new Set(topTagsRaw.map((t: any) => t.slug));
 const tagHref = (tag: string) => {
   const s = slugifyTag(tag);
@@ -824,6 +834,20 @@ if (document.readyState === 'loading') {
           </div>
         </section>
       )}
+
+      <ItemAbout
+        name={cleanName(media.title) || media.title}
+        kind={media.type as any}
+        creator={creatorLabel !== 'Unknown' ? creatorLabel : undefined}
+        category={media.category}
+        tags={media.tags}
+        orientation={(media as any).orientation}
+        width={realW}
+        height={realH}
+        durationSec={mediaKind === 'video' ? (videoData as any)?.duration : undefined}
+      />
+
+      <RelatedLinks items={relatedItems} heading={`More free ${kindLabel[media.type] ?? 'media'} like this`} />
 
       <!-- More from same tag (Pixabay images only) -->
       {isPb && mediaKind === 'image' && primaryTag && (

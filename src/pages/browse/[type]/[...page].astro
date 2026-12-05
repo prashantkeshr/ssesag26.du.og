@@ -1,0 +1,53 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RelatedLinks from '@/components/media/RelatedLinks.astro';
+import { getAllByType } from '@/lib/utils/relatedIndex';
+import { BROWSE_TYPES, BROWSE_PAGE_SIZE, pagerWindow } from '@/lib/utils/browse';
+
+export function getStaticPaths() {
+  const paths: any[] = [];
+  for (const t of BROWSE_TYPES) {
+    const total = getAllByType(t.division, t.type).length;
+    const pages = Math.ceil(total / BROWSE_PAGE_SIZE);
+    for (let p = 1; p <= pages; p++) {
+      paths.push({ params: { type: t.type, page: p === 1 ? undefined : String(p) }, props: { cfg: t, pageNum: p, pages, total } });
+    }
+  }
+  return paths;
+}
+
+const { cfg, pageNum, pages, total } = Astro.props as any;
+const all = getAllByType(cfg.division, cfg.type);
+const items = all.slice((pageNum - 1) * BROWSE_PAGE_SIZE, pageNum * BROWSE_PAGE_SIZE);
+const base = `/browse/${cfg.type}/`;
+const href = (n: number) => (n === 1 ? base : `${base}${n}/`);
+const start = (pageNum - 1) * BROWSE_PAGE_SIZE + 1;
+const end = start + items.length - 1;
+const suffix = pageNum > 1 ? ` — Page ${pageNum}` : '';
+---
+
+<BaseLayout
+  title={`${cfg.label}${suffix} | SENSES`}
+  description={`Browse ${total.toLocaleString()} free royalty-free ${cfg.noun}, most popular first. Showing ${start}–${end}. Free for personal and commercial use.`}
+  canonical={`https://senses.dhurta.org${href(pageNum)}`}
+>
+  <div class="pt-[var(--nav-height)] pb-24">
+    <div class="max-w-[1200px] mx-auto px-4 md:px-8 py-12">
+      <nav class="text-xs text-senses-text-3 mb-4"><a href="/" class="hover:text-senses-text">SENSES</a> / <a href="/browse/" class="hover:text-senses-text">Browse</a> / {cfg.label}</nav>
+      <h1 class="text-display-lg text-senses-text leading-tight mb-2">{cfg.label}{suffix}</h1>
+      <p class="text-senses-text-2 text-sm mb-8">{total.toLocaleString()} free {cfg.noun}, most popular first. Showing {start}–{end}.</p>
+
+      <RelatedLinks items={items} heading={`${cfg.label} — ${start} to ${end}`} />
+
+      <nav aria-label="Pagination" class="flex flex-wrap items-center gap-2 text-sm">
+        {pageNum > 1 && <a href={href(pageNum - 1)} rel="prev" class="px-3 py-1.5 rounded-lg border border-senses-border text-senses-text-2 hover:text-senses-text">← Previous</a>}
+        {pagerWindow(pageNum, pages).map(n => (
+          n === pageNum
+            ? <span aria-current="page" class="px-3 py-1.5 rounded-lg bg-senses-surface-2 border border-senses-border-2 text-senses-text">{n}</span>
+            : <a href={href(n)} class="px-3 py-1.5 rounded-lg border border-senses-border text-senses-text-3 hover:text-senses-text">{n}</a>
+        ))}
+        {pageNum < pages && <a href={href(pageNum + 1)} rel="next" class="px-3 py-1.5 rounded-lg border border-senses-border text-senses-text-2 hover:text-senses-text">Next →</a>}
+      </nav>
+    </div>
+  </div>
+</BaseLayout>

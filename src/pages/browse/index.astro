@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { listTypes } from '@/lib/utils/relatedIndex';
+import { BROWSE_TYPES } from '@/lib/utils/browse';
+
+const counts = new Map(listTypes().map(t => [t.type, t.count]));
+const rows = BROWSE_TYPES.map(t => ({ ...t, count: counts.get(t.type) ?? 0 })).filter(t => t.count > 0);
+---
+
+<BaseLayout
+  title="Browse All Free Media — Photos, Vectors, Videos, 3D Models & Music | SENSES"
+  description="Browse the full SENSES library of free royalty-free photos, vectors, illustrations, stock videos, 3D models and music, ordered by popularity."
+>
+  <div class="pt-[var(--nav-height)] pb-24">
+    <div class="max-w-[1100px] mx-auto px-4 md:px-8 py-12">
+      <nav class="text-xs text-senses-text-3 mb-4"><a href="/" class="hover:text-senses-text">SENSES</a> / Browse</nav>
+      <h1 class="text-display-lg text-senses-text leading-tight mb-3">Browse the full library</h1>
+      <p class="text-senses-text-2 text-sm max-w-xl mb-10">Every free photo, vector, illustration, video, 3D model and music track, most popular first. All assets are free for personal and commercial use.</p>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none p-0">
+        {rows.map(r => (
+          <li>
+            <a href={`/browse/${r.type}/`} class="block p-5 rounded-2xl bg-senses-surface border border-senses-border hover:border-senses-border-2 transition-colors">
+              <span class="block text-senses-text text-base font-medium">{r.label}</span>
+              <span class="block text-senses-text-3 text-xs mt-1">{r.count.toLocaleString()} items · {Math.ceil(r.count / 48)} pages</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

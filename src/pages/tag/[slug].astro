@@ -5,6 +5,8 @@ import { provider }  from '@/lib/providers';
 import { slugToTitle, slugifyTag } from '@/lib/utils/formatters';
 import topTagsRaw    from '@data/pb/top-tags.json';
 import { PixabayTagSection } from '@/components/media/PixabayTagSection';
+import RelatedLinks from '@/components/media/RelatedLinks.astro';
+import { getItemsForTag } from '@/lib/utils/relatedIndex';
 
 // Build paths for curated tags + top 2000 Pixabay tags
 export async function getStaticPaths() {
@@ -41,6 +43,7 @@ const creatorMap   = Object.fromEntries(allCreators.map(c => [c.id, c]));
 const sightItems   = curatedItems.filter(m => m.division === 'sight');
 const hearingItems = curatedItems.filter(m => m.division === 'hearing');
 
+const staticTagItems = getItemsForTag(tag || slug, 36);
 const tagTitle   = slugToTitle(tag || slug);
 const totalCount = pbCount + curatedItems.length;
 const displayTag = tag || slug;
@@ -167,6 +170,8 @@ const schema = {
           </div>
         </section>
       )}
+
+      <RelatedLinks items={staticTagItems.items} heading={`Top free ${displayTag} images`} />
 
       <!-- Pixabay tag images (client-side loaded) -->
       {pbCount > 0 && (
