@@ -1,50 +1,268 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
----
-<BaseLayout
-  title="API — Senses"
-  description="Senses API — access our media library, search, and metadata programmatically. Built for developers."
-  noIndex={true}
->
-  <div class="max-w-4xl mx-auto px-4 py-24 text-center">
-    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-senses-surface-2 border border-senses-border text-senses-text-3 text-xs tracking-widest uppercase mb-8">
-      <span class="w-1.5 h-1.5 rounded-full bg-senses-text-3 animate-pulse inline-block"></span>
-      Coming Soon
-    </div>
-    <h1 class="text-5xl font-light text-senses-text mb-6 leading-tight">
-      Senses <span class="brand-shimmer">API</span>
-    </h1>
-    <p class="text-senses-text-2 text-lg leading-relaxed max-w-2xl mx-auto mb-16">
-      A clean, RESTful API for developers to access the Senses media library. Build apps, integrations,
-      creative tools, and workflows on top of our curated collection of CC0 visual and audio content.
-    </p>
-    <div class="grid sm:grid-cols-3 gap-6 text-left mb-16">
-      {[
-        { icon: '🔌', title: 'REST Endpoints', desc: 'Search, browse, and retrieve media with simple JSON responses. No complex setup.' },
-        { icon: '🔑', title: 'API Keys', desc: 'Secure, rate-limited access tokens with generous free-tier quotas for open-source projects.' },
-        { icon: '📖', title: 'Full Docs', desc: 'Interactive documentation with code examples in JavaScript, Python, and cURL.' },
-      ].map(f => (
-        <div class="bg-senses-surface border border-senses-border rounded-2xl p-6">
-          <div class="text-3xl mb-3">{f.icon}</div>
-          <h3 class="text-senses-text font-medium mb-2">{f.title}</h3>
-          <p class="text-senses-text-3 text-sm leading-relaxed">{f.desc}</p>
-        </div>
-      ))}
-    </div>
-    <div class="bg-senses-surface border border-senses-border rounded-2xl p-6 text-left max-w-xl mx-auto font-mono text-sm">
-      <p class="text-senses-text-3 text-[10px] tracking-widest uppercase mb-3">Preview · GET /v1/media</p>
-      <pre class="text-senses-text-2 overflow-x-auto text-xs leading-relaxed">{`{
-  "id": "px-12345",
-  "title": "Cherry Blossom Tree",
-  "type": "photo",
+
+const BASE = 'https://senses.dhurta.org/data/pb';
+
+const ENDPOINTS = [
+  {
+    group: 'Images',
+    color: 'senses-sight',
+    dot:   '#C8B89A',
+    items: [
+      { method: 'GET', path: '/data/pb/meta.json',           desc: 'Stats — total count, chunk count, breakdown by type',           returns: '{ total, chunkCount, byType, generatedAt }' },
+      { method: 'GET', path: '/data/pb/chunks/{n}.json',     desc: 'Page of 200 photos/vectors/illustrations sorted by views. n = 0 – 49', returns: 'Item[]  (200 items max)' },
+      { method: 'GET', path: '/data/pb/tags/{slug}.json',    desc: 'Up to 50 images matching a tag keyword',                        returns: '{ tag, total, items[] }' },
+    ],
+  },
+  {
+    group: 'Videos',
+    color: 'senses-accent',
+    dot:   '#FF2D55',
+    items: [
+      { method: 'GET', path: '/data/pb/videos/chunks/{n}.json',    desc: 'Page of 30 stock videos sorted by views. n = 0 – 49',    returns: 'Item[]  (30 items max)' },
+      { method: 'GET', path: '/data/pb/videos/tags/{slug}.json',   desc: 'Up to 30 videos matching a tag keyword',                 returns: '{ slug, items[] }' },
+    ],
+  },
+  {
+    group: 'Audio / Music',
+    color: 'senses-hearing',
+    dot:   '#8FAEC0',
+    items: [
+      { method: 'GET', path: '/data/pb/music/chunks/{n}.json',     desc: 'Page of 100 music tracks sorted by likes. n = 0 – 49',   returns: 'Item[]  (100 items max)' },
+      { method: 'GET', path: '/data/pb/music/tags/{slug}.json',    desc: 'Up to 50 tracks matching a genre/mood tag',              returns: '{ slug, items[] }' },
+    ],
+  },
+  {
+    group: '3D Models',
+    color: 'senses-text-2',
+    dot:   '#888',
+    items: [
+      { method: 'GET', path: '/data/pb/3d/all.json',               desc: 'All 1,822 GLB models in a single payload (~2 MB)',        returns: 'Item[]  (full set)' },
+    ],
+  },
+];
+
+const JS_EXAMPLE = `// Fetch the first page of photos
+const res  = await fetch('https://senses.dhurta.org/data/pb/chunks/0.json');
+const photos = await res.json();  // array of 200 items
+console.log(photos[0].data.previewUrl);  // CDN image URL
+
+// Fetch videos tagged "nature"
+const vidRes = await fetch('https://senses.dhurta.org/data/pb/videos/tags/nature.json');
+const { items: videos } = await vidRes.json();
+videos.forEach(v => console.log(v.title, v.streamUrl));
+
+// Fetch ambient music
+const musRes = await fetch('https://senses.dhurta.org/data/pb/music/tags/ambient.json');
+const { items: tracks } = await musRes.json();
+tracks.forEach(t => console.log(t.title, t.audioUrl));`;
+
+const PY_EXAMPLE = `import requests
+
+# Images — first chunk
+photos = requests.get('https://senses.dhurta.org/data/pb/chunks/0.json').json()
+print(photos[0]['data']['previewUrl'])
+
+# Videos by tag
+videos = requests.get('https://senses.dhurta.org/data/pb/videos/tags/nature.json').json()
+for v in videos['items']:
+    print(v['title'], v['streamUrl'])
+
+# Music by tag
+tracks = requests.get('https://senses.dhurta.org/data/pb/music/tags/ambient.json').json()
+for t in tracks['items']:
+    print(t['title'], t['audioUrl'])`;
+
+const CURL_EXAMPLE = `# First 200 images
+curl https://senses.dhurta.org/data/pb/chunks/0.json
+
+# 50 images tagged "sunset"
+curl https://senses.dhurta.org/data/pb/tags/sunset.json
+
+# 30 videos tagged "ocean"
+curl https://senses.dhurta.org/data/pb/videos/tags/ocean.json
+
+# 50 music tracks tagged "jazz"
+curl https://senses.dhurta.org/data/pb/music/tags/jazz.json
+
+# All 3D models
+curl https://senses.dhurta.org/data/pb/3d/all.json`;
+
+const RESPONSE_EXAMPLE = `{
+  "id":       "px-1234567",
+  "type":     "photo",
   "division": "sight",
-  "license": "cc0",
+  "slug":     "px-1234567",
+  "title":    "Cherry Blossom — Free Photo",
+  "tags":     ["flower", "spring", "japan", "cherry"],
+  "license":  "pixabay",
+  "source":   "pixabay",
+  "stats":    { "views": 820000, "downloads": 61000, "likes": 950 },
   "data": {
-    "previewUrl": "https://cdn.pixabay.com/..._640.jpg",
-    "fullUrl":    "https://cdn.pixabay.com/..._1280.jpg",
-    "width": 3264, "height": 2448
+    "thumbnailUrl": "https://cdn.pixabay.com/photo/…_150.jpg",
+    "previewUrl":   "https://cdn.pixabay.com/photo/…_640.jpg",
+    "fullUrl":      "https://cdn.pixabay.com/photo/…_1280.jpg",
+    "width": 4320, "height": 2880,
+    "format": "jpg"
   }
-}`}</pre>
+}`;
+---
+
+<BaseLayout
+  title="API — Senses Media Library"
+  description="Free public API for accessing 200,000+ royalty-free photos, videos, music tracks and 3D models from the Senses library. No key required."
+>
+  <div class="pt-[var(--nav-height)] pb-24">
+    <div class="max-w-[900px] mx-auto px-4 md:px-8">
+
+      <!-- Hero -->
+      <div class="py-14 border-b border-senses-border mb-12">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-[10px] tracking-widest uppercase font-semibold mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse inline-block"></span>
+          Live · No Auth Required
+        </div>
+        <h1 class="text-4xl md:text-5xl font-light text-senses-text leading-tight mb-4">
+          Senses <span class="text-senses-accent">Public API</span>
+        </h1>
+        <p class="text-senses-text-2 text-base leading-relaxed max-w-2xl mb-6">
+          HTTP endpoints to fetch photos, vectors, illustrations, stock videos, music tracks and 3D models
+          from the Senses library — all royalty-free, no API key, no rate limit enforced.
+          Just send a <code class="text-senses-accent bg-senses-surface px-1.5 py-0.5 rounded text-sm">GET</code> request and use the JSON.
+        </p>
+        <div class="flex flex-wrap gap-3 text-xs text-senses-text-3">
+          {[
+            '233k+ images',
+            '191k+ videos',
+            '17k+ music tracks',
+            '1,822 3D models',
+            'No API key',
+            'CORS enabled',
+            'Free forever',
+          ].map(b => (
+            <span class="border border-senses-border/60 rounded-full px-3 py-1">{b}</span>
+          ))}
+        </div>
+      </div>
+
+      <!-- Base URL -->
+      <section class="mb-12">
+        <h2 class="text-senses-text text-sm font-semibold tracking-widest uppercase mb-3">Base URL</h2>
+        <div class="font-mono text-sm bg-senses-surface border border-senses-border rounded-xl px-5 py-3 text-senses-accent select-all">
+          https://senses.dhurta.org/data/pb
+        </div>
+      </section>
+
+      <!-- Endpoints -->
+      <section class="mb-12">
+        <h2 class="text-senses-text text-sm font-semibold tracking-widest uppercase mb-6">Endpoints</h2>
+        <div class="space-y-8">
+          {ENDPOINTS.map(group => (
+            <div>
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-2 h-2 rounded-full" style={`background:${group.dot}`} />
+                <h3 class="text-senses-text text-xs font-semibold tracking-widest uppercase">{group.group}</h3>
+              </div>
+              <div class="border border-senses-border rounded-xl overflow-hidden divide-y divide-senses-border">
+                {group.items.map(ep => (
+                  <div class="flex flex-col sm:flex-row sm:items-start gap-3 p-4 hover:bg-senses-surface/50 transition-colors">
+                    <span class="shrink-0 font-mono text-[10px] font-bold text-green-400 bg-green-400/10 border border-green-400/20 rounded px-2 py-0.5 self-start">{ep.method}</span>
+                    <div class="flex-1 min-w-0">
+                      <code class="font-mono text-senses-text text-xs break-all">{ep.path}</code>
+                      <p class="text-senses-text-3 text-xs mt-1 leading-relaxed">{ep.desc}</p>
+                      <p class="text-senses-text-3/60 text-[10px] mt-1 font-mono">→ {ep.returns}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Response schema -->
+      <section class="mb-12">
+        <h2 class="text-senses-text text-sm font-semibold tracking-widest uppercase mb-3">Response shape — image item</h2>
+        <div class="rounded-xl bg-senses-surface border border-senses-border overflow-hidden">
+          <div class="px-4 py-2 border-b border-senses-border text-[10px] text-senses-text-3 tracking-widest uppercase font-semibold">JSON</div>
+          <pre class="text-xs text-senses-text-2 p-5 overflow-x-auto leading-relaxed"><code>{RESPONSE_EXAMPLE}</code></pre>
+        </div>
+        <p class="text-senses-text-3 text-xs mt-3 leading-relaxed">
+          Video items add <code class="text-senses-accent">streamUrl</code>, <code class="text-senses-accent">duration</code>, <code class="text-senses-accent">durationFmt</code>.
+          Music items add <code class="text-senses-accent">audioUrl</code>, <code class="text-senses-accent">duration</code>, <code class="text-senses-accent">artist</code>.
+          3D items add <code class="text-senses-accent">modelUrl</code> (GLB link).
+        </p>
+      </section>
+
+      <!-- Code examples -->
+      <section class="mb-12">
+        <h2 class="text-senses-text text-sm font-semibold tracking-widest uppercase mb-6">Code examples</h2>
+        <div class="space-y-5">
+          <div class="rounded-xl bg-senses-surface border border-senses-border overflow-hidden">
+            <div class="px-4 py-2 border-b border-senses-border text-[10px] text-senses-text-3 tracking-widest uppercase font-semibold">JavaScript / fetch</div>
+            <pre class="text-xs text-senses-text-2 p-5 overflow-x-auto leading-relaxed"><code>{JS_EXAMPLE}</code></pre>
+          </div>
+          <div class="rounded-xl bg-senses-surface border border-senses-border overflow-hidden">
+            <div class="px-4 py-2 border-b border-senses-border text-[10px] text-senses-text-3 tracking-widest uppercase font-semibold">Python / requests</div>
+            <pre class="text-xs text-senses-text-2 p-5 overflow-x-auto leading-relaxed"><code>{PY_EXAMPLE}</code></pre>
+          </div>
+          <div class="rounded-xl bg-senses-surface border border-senses-border overflow-hidden">
+            <div class="px-4 py-2 border-b border-senses-border text-[10px] text-senses-text-3 tracking-widest uppercase font-semibold">cURL</div>
+            <pre class="text-xs text-senses-text-2 p-5 overflow-x-auto leading-relaxed"><code>{CURL_EXAMPLE}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pagination -->
+      <section class="mb-12">
+        <h2 class="text-senses-text text-sm font-semibold tracking-widest uppercase mb-4">Pagination</h2>
+        <div class="bg-senses-surface border border-senses-border rounded-xl p-5 text-sm text-senses-text-2 leading-relaxed space-y-3">
+          <p>Chunk-based pagination — increment <code class="text-senses-accent font-mono text-xs">n</code> from <code class="text-senses-accent font-mono text-xs">0</code> upward.</p>
+          <div class="grid sm:grid-cols-3 gap-4 text-xs mt-4">
+            {[
+              { type: 'Images',  range: '/chunks/0 – /chunks/49', size: '200 items/chunk', total: '10,000 top items' },
+              { type: 'Videos',  range: '/videos/chunks/0 – /49', size: '30 items/chunk',  total: '1,500 top items' },
+              { type: 'Music',   range: '/music/chunks/0 – /49',  size: '100 items/chunk', total: '5,000 top items' },
+            ].map(r => (
+              <div class="border border-senses-border/60 rounded-lg p-3">
+                <p class="text-senses-text font-semibold mb-1">{r.type}</p>
+                <p class="font-mono text-[10px] text-senses-text-3 break-all">{r.range}</p>
+                <p class="text-senses-text-3 mt-1">{r.size} · {r.total}</p>
+              </div>
+            ))}
+          </div>
+          <p class="text-senses-text-3 text-xs pt-2">Items within each chunk are sorted by view count (most popular first).</p>
+        </div>
+      </section>
+
+      <!-- Tag search -->
+      <section class="mb-12">
+        <h2 class="text-senses-text text-sm font-semibold tracking-widest uppercase mb-4">Tag-based search</h2>
+        <div class="bg-senses-surface border border-senses-border rounded-xl p-5 text-sm text-senses-text-2 leading-relaxed">
+          <p class="mb-4">Fetch up to 50 items matching any keyword by calling the tag endpoint. The slug is a lowercase hyphenated version of the word.</p>
+          <div class="font-mono text-xs space-y-1 text-senses-text-3">
+            <p><span class="text-senses-accent">flower</span> → /data/pb/tags/flower.json</p>
+            <p><span class="text-senses-accent">cherry blossom</span> → /data/pb/tags/cherry-blossom.json</p>
+            <p><span class="text-senses-accent">ocean wave</span> (video) → /data/pb/videos/tags/ocean.json</p>
+            <p><span class="text-senses-accent">hip hop</span> (music) → /data/pb/music/tags/hip-hop.json</p>
+          </div>
+          <p class="text-senses-text-3 text-xs mt-4">2,000 image tags, 300 video tags, and 300 music tags are available. If a tag file returns 404, the keyword has no matching items.</p>
+        </div>
+      </section>
+
+      <!-- License note -->
+      <section class="border-t border-senses-border pt-8">
+        <h2 class="text-senses-text text-sm font-semibold tracking-widest uppercase mb-3">License</h2>
+        <p class="text-senses-text-3 text-sm leading-relaxed max-w-2xl">
+          All media is served under the
+          <a href="https://pixabay.com/service/license-summary/" class="text-senses-text hover:text-senses-accent transition-colors underline underline-offset-2">Pixabay License</a>
+          — free for personal and commercial use, no attribution required.
+          CDN image/video/audio URLs are direct Pixabay CDN links; Senses does not host media files, only the metadata index.
+        </p>
+        <p class="text-senses-text-3 text-xs mt-3 leading-relaxed">
+          Contact: <a href="mailto:Senses.dhurta@outlook.com" class="text-senses-text hover:text-senses-accent transition-colors">Senses.dhurta@outlook.com</a>
+        </p>
+      </section>
+
     </div>
   </div>
 </BaseLayout>
