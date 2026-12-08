@@ -7,6 +7,8 @@ import { BROWSE_TYPES, BROWSE_PAGE_SIZE } from '@/lib/utils/browse';
 
 export const SITE = 'https://senses.dhurta.org';
 const TODAY = new Date().toISOString().split('T')[0];
+/** Date detail/browse/tag page content last changed. Bump only when templates or data change, never per build. */
+export const CONTENT_UPDATED = '2026-12-05';
 const PB_LICENSE = 'https://pixabay.com/service/license-summary/';
 const CHUNK = 5000;
 
@@ -14,10 +16,10 @@ export function escXml(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-interface UrlOpts { priority?: string; freq?: string; lastmod?: string | null; image?: { loc: string; title: string } }
+interface UrlOpts { priority?: string; freq?: string; lastmod?: string; image?: { loc: string; title: string } }
 
 function url(path: string, opts: UrlOpts = {}): string {
-  const { priority, freq, lastmod = TODAY, image } = opts;
+  const { priority, freq, lastmod = CONTENT_UPDATED, image } = opts;
   const p = path === '/' || path.endsWith('/') ? path : path + '/';
   let x = `  <url>\n    <loc>${SITE}${p}</loc>`;
   if (lastmod) x += `\n    <lastmod>${lastmod}</lastmod>`;
@@ -75,7 +77,7 @@ export async function getSitemapGroups(): Promise<Map<string, string[]>> {
   // browse hubs
   for (const t of BROWSE_TYPES) {
     const pages = Math.ceil(getAllByType(t.division, t.type).length / BROWSE_PAGE_SIZE);
-    for (let p = 1; p <= pages; p++) core.push(url(p === 1 ? `/browse/${t.type}` : `/browse/${t.type}/${p}`, { priority: p <= 3 ? '0.7' : '0.5', lastmod: null }));
+    for (let p = 1; p <= pages; p++) core.push(url(p === 1 ? `/browse/${t.type}` : `/browse/${t.type}/${p}`, { priority: p <= 3 ? '0.7' : '0.5' }));
   }
 
   // curated detail pages
@@ -84,10 +86,10 @@ export async function getSitemapGroups(): Promise<Map<string, string[]>> {
     if (seen.has(k)) continue;
     seen.add(k);
     const thumb = (m as any).data?.thumbnailUrl ?? (m as any).thumbnail ?? '';
-    const lastmod = m.createdAt ? new Date(m.createdAt).toISOString().split('T')[0] : TODAY;
+    const lastmod = m.createdAt ? new Date(m.createdAt).toISOString().split('T')[0] : CONTENT_UPDATED;
     core.push(url(k, { priority: '0.8', freq: 'monthly', lastmod, image: m.division === 'sight' && thumb ? { loc: thumb, title: m.title } : undefined }));
   }
-  allCreators.forEach(c => core.push(url(`/creator/${c.id}`, { priority: '0.6', lastmod: null })));
+  allCreators.forEach(c => core.push(url(`/creator/${c.id}`, { priority: '0.6' })));
   allCollections.forEach(c => core.push(url(`/collections/${c.slug}`, { priority: '0.6', freq: 'monthly' })));
   [...new Set(allMedia.flatMap(m => m.moods))].forEach(m => core.push(url(`/mood/${encodeURIComponent(m)}`, { priority: '0.6', freq: 'weekly' })));
   [...new Set(allMedia.flatMap(m => m.styles))].forEach(s => core.push(url(`/style/${encodeURIComponent(s)}`, { priority: '0.6', freq: 'weekly' })));
@@ -97,7 +99,7 @@ export async function getSitemapGroups(): Promise<Map<string, string[]>> {
   const tagSlugs = new Set<string>();
   allMedia.flatMap(m => m.tags).forEach(t => { const s = slugifyTag(t); if (s) tagSlugs.add(s); });
   topTagsRaw.forEach(({ slug }: { slug: string }) => tagSlugs.add(slug));
-  g.set('tags', [...tagSlugs].map(s => url(`/tag/${s}`, { priority: '0.6', lastmod: null })));
+  g.set('tags', [...tagSlugs].map(s => url(`/tag/${s}`, { priority: '0.6' })));
 
   // ── catalogue detail pages, most-viewed first, split per type ──────
   for (const { division, type } of listTypes()) {
@@ -106,7 +108,7 @@ export async function getSitemapGroups(): Promise<Map<string, string[]>> {
       const k = key(it.division, it.type, it.slug);
       if (seen.has(k)) continue;
       seen.add(k);
-      entries.push(url(k, { lastmod: null, image: division === 'sight' ? { loc: it.thumb, title: it.name } : undefined }));
+      entries.push(url(k, { image: division === 'sight' ? { loc: it.thumb, title: it.name } : undefined }));
     }
     for (let i = 0, n = 1; i < entries.length; i += CHUNK, n++) g.set(`${type}-${n}`, entries.slice(i, i + CHUNK));
   }
