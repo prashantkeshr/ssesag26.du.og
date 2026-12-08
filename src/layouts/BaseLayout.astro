@@ -341,10 +341,11 @@ const fullTitle = title.includes('Senses') ? title : `${title} — Senses`;
           <ul class="space-y-2.5">
             <li>
               <a href="/api" class="text-senses-text-3 hover:text-senses-text text-sm transition-colors inline-flex items-center gap-1.5">
-                API
-                <span class="text-[9px] text-senses-text-3 border border-senses-border rounded px-1 py-0.5">Soon</span>
+                API Docs
+                <span class="text-[9px] text-green-400 border border-green-400/30 bg-green-400/10 rounded px-1 py-0.5">Live</span>
               </a>
             </li>
+            <li><a href="/browse" class="text-senses-text-3 hover:text-senses-text text-sm transition-colors">Browse Library</a></li>
           </ul>
         </div>
 
@@ -358,6 +359,7 @@ const fullTitle = title.includes('Senses') ? title : `${title} — Senses`;
           <a href="/privacy"    class="text-senses-text-3 hover:text-senses-text text-xs transition-colors">Privacy</a>
           <a href="/terms"      class="text-senses-text-3 hover:text-senses-text text-xs transition-colors">Terms</a>
           <a href="/licensing"  class="text-senses-text-3 hover:text-senses-text text-xs transition-colors">Licensing</a>
+          <a href="/api"        class="text-senses-text-3 hover:text-senses-accent text-xs transition-colors">API</a>
         </div>
       </div>
     </div>
