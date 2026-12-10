@@ -31,3 +31,21 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     </div>
   </div>
 </BaseLayout>
+
+<script is:inline>
+  // Rescue typeless detail URLs such as /sight/abstract-px10946 or /hearing/px-102460:
+  // probe the real detail routes and forward the visitor to the one that exists.
+  (function () {
+    var m = location.pathname.match(/^\/(?:sight|hearing)\/([a-z0-9][a-z0-9-]*)\/?$/i);
+    if (!m) return;
+    var slug = m[1];
+    var routes = ['/sight/photo/', '/sight/vector/', '/sight/illustration/', '/sight/video/', '/sight/model/', '/hearing/track/'];
+    (function next(i) {
+      if (i >= routes.length) return;
+      var url = routes[i] + slug + '/';
+      fetch(url, { method: 'HEAD' }).then(function (r) {
+        if (r.ok) location.replace(url); else next(i + 1);
+      }).catch(function () { next(i + 1); });
+    })(0);
+  })();
+</script>

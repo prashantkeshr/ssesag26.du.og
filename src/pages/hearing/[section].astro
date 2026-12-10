@@ -1,4 +1,5 @@
 ---
+import { getRedirectStubs } from '@/lib/utils/redirectStubs';
 import BaseLayout      from '@/layouts/BaseLayout.astro';
 import { LoadMoreGrid } from '@/components/media/LoadMoreGrid';
 import { formatCount }  from '@/lib/utils/formatters';
@@ -23,14 +24,23 @@ const SECTION_META: Record<string, { title: string; description: string }> = {
 
 export async function getStaticPaths() {
   const sections = ['music', 'sounds', 'ambient', 'lo-fi'];
-  return sections.map(section => ({
-    params: { section },
-    props:  { section },
+  const stubs = getRedirectStubs().map(({ slug, to }) => ({
+    params: { section: slug },
+    props:  { section: slug, redirectTo: to },
   }));
+  return [
+    ...sections.map(section => ({
+      params: { section },
+      props:  { section, redirectTo: undefined as string | undefined },
+    })),
+    ...stubs,
+  ];
 }
 
-interface Props { section: string }
-const { section } = Astro.props;
+interface Props { section: string; redirectTo?: string }
+const { section, redirectTo } = Astro.props;
+
+if (redirectTo) return Astro.redirect(redirectTo);
 
 const meta = SECTION_META[section];
 if (!meta) return Astro.redirect('/hearing');

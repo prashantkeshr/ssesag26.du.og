@@ -1,4 +1,5 @@
 ---
+import { getRedirectStubs } from '@/lib/utils/redirectStubs';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { MediaCard }    from '@/components/media/MediaCard';
 import { LoadMoreGrid } from '@/components/media/LoadMoreGrid';
@@ -36,15 +37,23 @@ export async function getStaticPaths() {
     wallpapers:    { title: 'Wallpapers',    description: 'Landscape-oriented photos perfect for desktop wallpapers and wide-format displays.',                    types: ['photo'],                  pbCount: s.byType.photo,                               chunkPath: '/data/pb/chunks/',         useLoadMore: true  },
     '3d-models':   { title: '3D Models',     description: 'Interactive 3D objects — explore, orbit, zoom. Free GLB models for personal and commercial projects.', types: ['3d' as MediaType],        pbCount: modelsCount || undefined,                                                    useLoadMore: false },
   };
-  return Object.entries(defs).map(([section, def]) => ({
-    params: { section },
-    props:  { section, def },
+  const stubs = getRedirectStubs().map(({ slug, to }) => ({
+    params: { section: slug },
+    props:  { section: slug, def: undefined as unknown as SectionDef, redirectTo: to },
   }));
+  return [
+    ...Object.entries(defs).map(([section, def]) => ({
+      params: { section },
+      props:  { section, def, redirectTo: undefined as string | undefined },
+    })),
+    ...stubs,
+  ];
 }
 
-interface Props { section: string; def: SectionDef }
-const { section, def } = Astro.props;
+interface Props { section: string; def: SectionDef; redirectTo?: string }
+const { section, def, redirectTo } = Astro.props;
 
+if (redirectTo) return Astro.redirect(redirectTo);
 if (!def) return Astro.redirect('/sight');
 
 const root = process.cwd();
