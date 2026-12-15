@@ -8,6 +8,8 @@ import {
   getUserCollections, createUserCollection, deleteUserCollection,
   addToUserCollection, removeFromUserCollection, type UserCollection,
 } from '@/lib/utils/userCollections';
+import { getDownloadRecords } from '@/lib/utils/downloads';
+import { resolveMediaByIds } from '@/lib/utils/resolveMedia';
 import { MediaCard } from '@/components/media/MediaCard';
 import { formatCount, formatDate } from '@/lib/utils/formatters';
 
@@ -123,7 +125,9 @@ function CollectionCard({
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export function MySensesPage({ media, creators }: Props) {
+export function MySensesPage({ media: seedMedia, creators }: Props) {
+  const [extraMedia, setExtraMedia] = useState<Media[]>([]);
+  const media = useMemo(() => [...seedMedia, ...extraMedia], [seedMedia, extraMedia]);
   const [tab,         setTab]         = useState<Tab>('liked');
   const [likedIds,    setLikedIds]    = useState<string[]>([]);
   const [savedIds,    setSavedIds]    = useState<string[]>([]);
@@ -149,11 +153,26 @@ export function MySensesPage({ media, creators }: Props) {
     setCommentCount(getAllCommentCount());
     setUserCols(getUserCollections());
     setInterests(getTopInterests(state.interestSignals, 15));
-    setRecentItems(getRecentlyViewed(media, state.recentlyViewedIds, 10));
-    setDownloadItems(getDownloadHistory(media));
     setDownloadCount(getDownloadCount());
     setMounted(true);
+
+    // Liked/saved items can be videos, tracks, 3D models or photos that are not part of
+    // the bundled seed data — fetch whatever is missing from the matching dataset.
+    const ids = [
+      ...state.likedMediaIds,
+      ...state.savedMediaIds,
+      ...state.recentlyViewedIds.slice(0, 10),
+      ...getDownloadRecords().map(r => r.mediaId),
+      ...getUserCollections().flatMap(c => c.mediaIds),
+    ];
+    resolveMediaByIds(ids, seedMedia).then(setExtraMedia);
   }, []);
+
+  useEffect(() => {
+    const state = getLocalState();
+    setRecentItems(getRecentlyViewed(media, state.recentlyViewedIds, 10));
+    setDownloadItems(getDownloadHistory(media));
+  }, [media]);
 
   const likedMedia   = useMemo(() => likedIds.map(id => mediaMap[id]).filter(Boolean) as Media[], [likedIds, mediaMap]);
   const savedMedia   = useMemo(() => savedIds.map(id => mediaMap[id]).filter(Boolean) as Media[], [savedIds, mediaMap]);
