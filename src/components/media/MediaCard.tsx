@@ -111,8 +111,8 @@ export function MediaCard({ media, creator, layout = 'masonry' }: MediaCardProps
   const isAudio = media.division === 'hearing';
   const isVideo = media.type === 'video';
   const href = isAudio
-    ? `/hearing/${media.type}/${media.slug}`
-    : `/sight/${media.type}/${media.slug}`;
+    ? `/hearing/${media.type}/${media.slug}/`
+    : `/sight/${media.type}/${media.slug}/`;
 
   // Resolve thumbnail — CDN thumbnails first (always public), restricted download URLs last
   const d = media.data as Record<string, unknown>;

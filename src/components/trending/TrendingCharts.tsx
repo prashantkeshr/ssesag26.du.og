@@ -110,7 +110,7 @@ export function TrendingCharts({ media, creators }: Props) {
         <div className="space-y-2">
           {ranked.map((item, i) => {
             const creator = creatorMap[item.creator];
-            const href    = `/${item.division}/${item.type}/${item.slug}`;
+            const href    = `/${item.division}/${item.type}/${item.slug}/`;
             const val     = statVal(item);
             const pct     = maxVal > 0 ? (val / maxVal) * 100 : 0;
 

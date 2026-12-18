@@ -8,7 +8,8 @@ import { CommentsSection } from '@/components/social/CommentsSection';
 import { RelatedMedia }  from '@/components/media/RelatedMedia';
 import RelatedLinks from '@/components/media/RelatedLinks.astro';
 import ItemAbout from '@/components/media/ItemAbout.astro';
-import { getRelatedItems, cleanName } from '@/lib/utils/relatedIndex';
+import { getRelatedItems, getMoreFromCreator, getNeighbors, cleanName } from '@/lib/utils/relatedIndex';
+import NeighborNav from '@/components/media/NeighborNav.astro';
 import { provider }     from '@/lib/providers';
 import { formatCount, formatDate, formatDuration } from '@/lib/utils/formatters';
 import { readFileSync, readdirSync } from 'fs';
@@ -152,6 +153,8 @@ const siteRoot   = 'https://senses.dhurta.org';
 const pageUrl    = `${siteRoot}/${media.division}/${media.type}/${media.slug}`;
 const streamUrl  = (media.data as any)?.streamUrl ?? '';
 const relatedTracks = getRelatedItems({ slug: media.slug, type: media.type, tags: media.tags }, 'hearing', 12);
+const moreFromArtist = getMoreFromCreator({ slug: media.slug }, String((media as any).creatorName ?? creator?.displayName ?? ''), 'hearing', 6);
+const neighbors = getNeighbors(media.slug, 'hearing', media.type);
 const artistLabel = (isPb ? (media as any).creatorName : creator?.displayName) ?? '';
 ---
 
@@ -516,6 +519,8 @@ const artistLabel = (isPb ? (media as any).creatorName : creator?.displayName) ?
       />
 
       <RelatedLinks items={relatedTracks} heading="More free music like this" />
+      <RelatedLinks items={moreFromArtist} heading={`More from ${artistLabel}`} />
+      <NeighborNav prev={neighbors.prev} next={neighbors.next} noun="track" />
 
       <!-- Related from Pixabay music chunks -->
       {isPb && (

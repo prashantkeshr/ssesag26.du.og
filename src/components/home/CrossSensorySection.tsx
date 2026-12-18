@@ -31,7 +31,7 @@ export default function CrossSensorySection({ collections }: CrossSensorySection
         {featured.map(col => (
           <a
             key={col.id}
-            href={`/collection/${col.slug}`}
+            href={`/collections/${col.slug}/`}
             className="group relative rounded-2xl overflow-hidden bg-senses-surface border border-senses-border
                        hover:border-senses-border-2 transition-all duration-[var(--duration-slow)]
                        hover:-translate-y-0.5 hover:shadow-[0_16px_48px_rgba(0,0,0,0.6)]"

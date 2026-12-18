@@ -9,7 +9,8 @@ import { PixabayTagSection } from '@/components/media/PixabayTagSection';
 import { RelatedMedia }  from '@/components/media/RelatedMedia';
 import RelatedLinks from '@/components/media/RelatedLinks.astro';
 import ItemAbout from '@/components/media/ItemAbout.astro';
-import { getRelatedItems, cleanName } from '@/lib/utils/relatedIndex';
+import { getRelatedItems, getMoreFromCreator, getNeighbors, cleanName } from '@/lib/utils/relatedIndex';
+import NeighborNav from '@/components/media/NeighborNav.astro';
 import { provider }     from '@/lib/providers';
 import { formatCount, formatDate, formatDuration, slugifyTag } from '@/lib/utils/formatters';
 import topTagsRaw from '@data/pb/top-tags.json';
@@ -242,6 +243,8 @@ const cdnUploadDate = (() => {
   const m = String(videoData?.streamUrl ?? videoData?.fullUrl ?? '').match(/\/video\/(\d{4})\/(\d{2})\/(\d{2})\//);
   return m ? `${m[1]}-${m[2]}-${m[3]}` : undefined;
 })();
+const moreFromCreator = getMoreFromCreator({ slug: media.slug }, String((media as any).creatorName ?? creator?.displayName ?? ''), 'sight', 6);
+const neighbors = getNeighbors(media.slug, 'sight', media.type);
 const creatorLabel = (isPb ? (media as any).creatorName : creator?.displayName) ?? 'Unknown';
 ---
 
@@ -856,6 +859,8 @@ if (document.readyState === 'loading') {
       />
 
       <RelatedLinks items={relatedItems} heading={`More free ${kindLabel[media.type] ?? 'media'} like this`} />
+      <RelatedLinks items={moreFromCreator} heading={`More from ${creatorLabel}`} />
+      <NeighborNav prev={neighbors.prev} next={neighbors.next} noun={({ photo: 'photo', vector: 'vector', illustration: 'illustration', video: 'video', model: '3D model' } as Record<string, string>)[media.type] ?? 'item'} />
 
       <!-- More from same tag (Pixabay images only) -->
       {isPb && mediaKind === 'image' && primaryTag && (

@@ -1,0 +1,12 @@
+---
+import type { RelatedItem } from '@/lib/utils/relatedIndex';
+interface Props { prev?: RelatedItem; next?: RelatedItem; noun: string }
+const { prev, next, noun } = Astro.props;
+const href = (i: RelatedItem) => `/${i.division}/${i.type}/${i.slug}/`;
+---
+{(prev || next) && (
+  <nav aria-label={`More ${noun}`} class="mb-14 flex flex-wrap gap-3 text-sm">
+    {prev && <a href={href(prev)} rel="prev" class="flex-1 min-w-[220px] px-4 py-3 rounded-xl bg-senses-surface border border-senses-border hover:border-senses-border-2 text-senses-text-2 hover:text-senses-text transition-colors"><span class="block text-[10px] uppercase tracking-wider text-senses-text-3 mb-0.5">← Previous {noun}</span><span class="line-clamp-1">{prev.name}</span></a>}
+    {next && <a href={href(next)} rel="next" class="flex-1 min-w-[220px] px-4 py-3 rounded-xl bg-senses-surface border border-senses-border hover:border-senses-border-2 text-senses-text-2 hover:text-senses-text transition-colors text-right"><span class="block text-[10px] uppercase tracking-wider text-senses-text-3 mb-0.5">Next {noun} →</span><span class="line-clamp-1">{next.name}</span></a>}
+  </nav>
+)}

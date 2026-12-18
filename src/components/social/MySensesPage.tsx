@@ -94,7 +94,7 @@ function CollectionCard({
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
               {items.map(item => (
                 <div key={item.id} className="relative group">
-                  <a href={item.division === 'hearing' ? `/hearing/${item.type}/${item.slug}` : `/sight/${item.type}/${item.slug}`}>
+                  <a href={item.division === 'hearing' ? `/hearing/${item.type}/${item.slug}/` : `/sight/${item.type}/${item.slug}/`}>
                     <img src={item.thumbnail} alt={item.title} className="w-full aspect-square object-cover rounded-lg" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 rounded-lg transition-all" />
                   </a>
@@ -285,11 +285,11 @@ export function MySensesPage({ media: seedMedia, creators }: Props) {
           : <div className="space-y-3">
               {followedCrs.map(c => (
                 <div key={c.id} className="flex items-center gap-4 p-4 rounded-xl bg-senses-surface border border-senses-border">
-                  <a href={`/creator/${c.id}`} className="flex-shrink-0">
+                  <a href={`/creator/${c.id}/`} className="flex-shrink-0">
                     <img src={c.avatar} alt={c.displayName} className="w-12 h-12 rounded-xl object-cover border border-senses-border" />
                   </a>
                   <div className="flex-1 min-w-0">
-                    <a href={`/creator/${c.id}`} className="block">
+                    <a href={`/creator/${c.id}/`} className="block">
                       <p className="text-senses-text text-sm font-medium hover:text-senses-accent transition-colors">{c.displayName}</p>
                       <p className="text-senses-text-3 text-xs">@{c.username}</p>
                     </a>
@@ -415,8 +415,8 @@ export function MySensesPage({ media: seedMedia, creators }: Props) {
                   <div className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
                     {recentItems.map(m => {
                       const href = m.division === 'hearing'
-                        ? `/hearing/${m.type}/${m.slug}`
-                        : `/sight/${m.type}/${m.slug}`;
+                        ? `/hearing/${m.type}/${m.slug}/`
+                        : `/sight/${m.type}/${m.slug}/`;
                       return (
                         <a key={m.id} href={href} className="flex-shrink-0 group" style={{ width: '120px' }}>
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-senses-surface-2 mb-2">

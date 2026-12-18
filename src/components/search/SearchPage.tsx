@@ -440,7 +440,7 @@ export function SearchPage({ media, creators }: Props) {
                 </div>
                 {!pbLoading && pbTagSlug && (
                   <a
-                    href={`/tag/${pbTagSlug}`}
+                    href={`/tag/${pbTagSlug}/`}
                     className="text-xs text-senses-text-3 hover:text-senses-text transition-colors flex-shrink-0 ml-4"
                   >
                     View all {pbTotal.toLocaleString()} →
@@ -462,7 +462,7 @@ export function SearchPage({ media, creators }: Props) {
               {!pbLoading && pbTagSlug && pbTotal > pbItems.length && (
                 <div className="mt-6 text-center">
                   <a
-                    href={`/tag/${pbTagSlug}`}
+                    href={`/tag/${pbTagSlug}/`}
                     className="inline-flex items-center gap-2 px-8 py-3 rounded-2xl border border-senses-border text-senses-text-2 text-sm hover:border-senses-accent/40 hover:text-senses-text transition-all"
                   >
                     Browse all {pbTotal.toLocaleString()} free {query.trim()} images →

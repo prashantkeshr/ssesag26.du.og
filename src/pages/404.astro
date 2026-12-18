@@ -36,6 +36,14 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
   // Rescue typeless detail URLs such as /sight/abstract-px10946 or /hearing/px-102460:
   // probe the real detail routes and forward the visitor to the one that exists.
   (function () {
+    // Old raw-tag URLs (/tag/empty hours, /tag/animate) that have no tag page: send the visitor to search.
+    var t = location.pathname.match(/^\/tag\/(.+?)\/?$/);
+    if (t) {
+      var q = '';
+      try { q = decodeURIComponent(t[1]).replace(/-/g, ' ').trim(); } catch (e) { q = t[1]; }
+      if (q) location.replace('/search?q=' + encodeURIComponent(q));
+      return;
+    }
     var m = location.pathname.match(/^\/(?:sight|hearing)\/([a-z0-9][a-z0-9-]*)\/?$/i);
     if (!m) return;
     var slug = m[1];

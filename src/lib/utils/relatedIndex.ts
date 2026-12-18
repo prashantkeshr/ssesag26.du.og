@@ -16,7 +16,7 @@ export interface RelatedItem {
   category: string;
 }
 
-interface Rec extends RelatedItem { tags: Set<string> }
+interface Rec extends RelatedItem { tags: Set<string>; creator: string }
 
 const MAX_PER_TAG = 60;
 const root = process.cwd();
@@ -45,7 +45,7 @@ export function cardThumb(type: string, thumb: string): string {
   return ['photo', 'vector', 'illustration'].includes(type) ? thumb.replace('_150.', '_640.') : thumb;
 }
 
-let cache: { byTag: Map<string, Rec[]>; top: Map<string, Rec[]>; all: Map<string, Rec[]>; tagTotals: Map<string, number> } | null = null;
+let cache: { byTag: Map<string, Rec[]>; top: Map<string, Rec[]>; all: Map<string, Rec[]>; tagTotals: Map<string, number>; byCreator: Map<string, Rec[]>; pos: Map<string, number> } | null = null;
 
 function load() {
   if (cache) return cache;
@@ -60,6 +60,7 @@ function load() {
   const seen = new Set<string>();
   const byTag = new Map<string, Rec[]>();
   const top = new Map<string, Rec[]>();
+  const byCreator = new Map<string, Rec[]>();
 
   for (const { items, division } of sources) {
     for (const it of items) {
@@ -74,7 +75,14 @@ function load() {
         views: it.stats?.views ?? it.views ?? 0,
         category: it.category ?? '',
         tags: new Set(tags),
+        creator: String(it.creatorName ?? it.creator_name ?? '').trim(),
       };
+      if (rec.creator && !/^(unknown|pixabay contributor)$/i.test(rec.creator) && !/^p(x|vid|3d|mus)-user/i.test(rec.creator)) {
+        const ck = `${division}:${rec.creator.toLowerCase()}`;
+        let cl = byCreator.get(ck);
+        if (!cl) byCreator.set(ck, (cl = []));
+        cl.push(rec);
+      }
       for (const t of tags) {
         let l = byTag.get(`${division}:${t}`);
         if (!l) byTag.set(`${division}:${t}`, (l = []));
@@ -90,9 +98,12 @@ function load() {
   for (const [k, l] of top) { l.sort(byViews); all.set(k, [...l]); }
   const tagTotals = new Map<string, number>();
   for (const [k, l] of byTag) tagTotals.set(k, l.length);
+  for (const l of byCreator.values()) l.sort(byViews);
+  const pos = new Map<string, number>();
+  for (const [, l] of all) l.forEach((r, i) => pos.set(r.slug, i));
   for (const l of byTag.values()) { l.sort(byViews); l.length = Math.min(l.length, MAX_PER_TAG); }
   for (const l of top.values()) { l.length = Math.min(l.length, 48); }
-  cache = { byTag, top, all, tagTotals };
+  cache = { byTag, top, all, tagTotals, byCreator, pos };
   return cache;
 }
 
@@ -150,4 +161,20 @@ export function listTypes(): { division: 'sight' | 'hearing'; type: string; coun
     const [division, type] = k.split(':');
     return { division: division as 'sight' | 'hearing', type, count: l.length };
   });
+}
+
+/** Other items by the same creator (most-viewed first). Empty for anonymous creators. */
+export function getMoreFromCreator(self: { slug: string }, creatorName: string, division: 'sight' | 'hearing', n = 6): RelatedItem[] {
+  if (!creatorName) return [];
+  const list = load().byCreator.get(`${division}:${creatorName.trim().toLowerCase()}`) ?? [];
+  return list.filter(r => r.slug !== self.slug).slice(0, n).map(strip);
+}
+
+/** Adjacent items in the same type's most-viewed ordering — gives every page a crawlable prev/next chain. */
+export function getNeighbors(slug: string, division: 'sight' | 'hearing', type: string): { prev?: RelatedItem; next?: RelatedItem } {
+  const { all, pos } = load();
+  const list = all.get(`${division}:${type}`);
+  const i = pos.get(slug);
+  if (!list || i === undefined) return {};
+  return { prev: list[i - 1] ? strip(list[i - 1]) : undefined, next: list[i + 1] ? strip(list[i + 1]) : undefined };
 }

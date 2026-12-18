@@ -45,8 +45,8 @@ export function RecentlyViewed({ media, creators }: Props) {
       >
         {items.map(m => {
           const href    = m.division === 'hearing'
-            ? `/hearing/${m.type}/${m.slug}`
-            : `/sight/${m.type}/${m.slug}`;
+            ? `/hearing/${m.type}/${m.slug}/`
+            : `/sight/${m.type}/${m.slug}/`;
           const accent  = m.division === 'hearing' ? '#8FAEC0' : '#C8B89A';
 
           return (

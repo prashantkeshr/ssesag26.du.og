@@ -78,8 +78,8 @@ export default function SearchOverlay() {
 
   const mediaHref = (m: Media) =>
     m.division === 'hearing'
-      ? `/hearing/${m.type}/${m.slug}`
-      : `/sight/${m.type}/${m.slug}`;
+      ? `/hearing/${m.type}/${m.slug}/`
+      : `/sight/${m.type}/${m.slug}/`;
 
   if (!searchOpen) return null;
 

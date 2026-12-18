@@ -22,7 +22,7 @@ const label: Record<string, string> = {
   video: 'stock video', model: '3D model', track: 'music track',
 };
 const noun = label[kind] ?? kind;
-const catLabel = (category || genre || '').replace(/[-_]/g, ' ');
+const catLabel = kind === 'model' ? '' : (category || genre || '').replace(/[-_]/g, ' ');
 const topTags = tags.slice(0, 8);
 
 function fmtDur(s: number) {

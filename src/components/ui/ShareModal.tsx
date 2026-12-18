@@ -17,8 +17,8 @@ function NativeShareIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke=
 function buildPageUrl(media: Media): string {
   const base = typeof window !== 'undefined' ? window.location.origin : 'https://senses.dhurta.org';
   const path = media.division === 'hearing'
-    ? `/hearing/${media.type}/${media.slug}`
-    : `/sight/${media.type}/${media.slug}`;
+    ? `/hearing/${media.type}/${media.slug}/`
+    : `/sight/${media.type}/${media.slug}/`;
   return base + path;
 }
 

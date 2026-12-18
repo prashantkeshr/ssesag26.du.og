@@ -176,8 +176,8 @@ function videoStreamUrl(m: Media): string | null {
 
 function detailHref(m: Media) {
   return m.division === 'hearing'
-    ? `/hearing/${m.type}/${m.slug}`
-    : `/sight/${m.type}/${m.slug}`;
+    ? `/hearing/${m.type}/${m.slug}/`
+    : `/sight/${m.type}/${m.slug}/`;
 }
 
 // ── Side action button ────────────────────────────────────────────────────────
@@ -644,7 +644,7 @@ function CardContent({
           {m.title}
         </h2>
         {creator && (
-          <a href={`/creator/${creator.id}`} className="inline-flex items-center gap-2 mb-2.5 group">
+          <a href={`/creator/${creator.id}/`} className="inline-flex items-center gap-2 mb-2.5 group">
             <img src={creator.avatar} alt={creator.displayName} className="w-6 h-6 rounded-full object-cover border border-white/25 flex-shrink-0" />
             <span className="text-white/65 text-sm group-hover:text-white/90 transition-colors font-medium">{creator.displayName}</span>
           </a>
