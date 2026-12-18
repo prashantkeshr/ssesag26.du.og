@@ -237,6 +237,11 @@ const licenseLabels: Record<string, string> = {
 const siteRoot = 'https://senses.dhurta.org';
 const pageUrl  = `${siteRoot}/${media.division}/${media.type}/${media.slug}`;
 const buildDate = new Date().toISOString().split('T')[0];
+// Real upload date for videos: Pixabay CDN paths look like /video/2024/11/27/243647_medium.mp4
+const cdnUploadDate = (() => {
+  const m = String(videoData?.streamUrl ?? videoData?.fullUrl ?? '').match(/\/video\/(\d{4})\/(\d{2})\/(\d{2})\//);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : undefined;
+})();
 const creatorLabel = (isPb ? (media as any).creatorName : creator?.displayName) ?? 'Unknown';
 ---
 
@@ -415,8 +420,11 @@ if (document.readyState === 'loading') {
         "description": media.description,
         "url": pageUrl,
         "thumbnailUrl": ogImage,
-        "embedUrl": pageUrl,
-        "uploadDate": media.createdAt || buildDate,
+        "contentUrl": videoData?.streamUrl ?? videoData?.fullUrl ?? undefined,
+        "uploadDate": media.createdAt || cdnUploadDate || buildDate,
+        "width": videoData?.width ?? undefined,
+        "height": videoData?.height ?? undefined,
+        "encodingFormat": "video/mp4",
         "duration": videoData?.duration ? `PT${Math.floor(videoData.duration)}S` : undefined,
         "creator": creatorLabel !== 'Unknown' ? { "@type": "Person", "name": creatorLabel } : undefined,
         "creditText": creatorLabel,
