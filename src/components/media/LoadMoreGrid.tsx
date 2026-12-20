@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import { MediaCard } from './MediaCard';
 import type { Media } from '@/types/index';
+import { AdCard } from '@/components/ads/AdCard';
+import { withAds, isAd } from '@/lib/utils/adPlacement';
 
 interface LoadMoreGridProps {
   initialItems:  Media[];
@@ -60,9 +62,11 @@ export function LoadMoreGrid({
   return (
     <div>
       <div className={gridClass}>
-        {items.map(item => (
-          <MediaCard key={item.id} media={item} layout={layout} />
-        ))}
+        {withAds(items, `${division}:${chunkBasePath}`).map(item =>
+          isAd(item)
+            ? <AdCard key={item.key} />
+            : <MediaCard key={item.id} media={item} layout={layout} />
+        )}
       </div>
 
       {/* Load More / footer */}

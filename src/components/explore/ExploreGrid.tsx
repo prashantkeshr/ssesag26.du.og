@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import type { Media, Creator } from '@/types/index';
 import { MediaCard }      from '@/components/media/MediaCard';
+import { AdCard }         from '@/components/ads/AdCard';
+import { withAds, isAd }  from '@/lib/utils/adPlacement';
 import { mediaTypeLabel } from '@/lib/utils/formatters';
 
 type Division = 'all' | 'sight' | 'hearing';
@@ -198,13 +200,17 @@ export function ExploreGrid({ media, creators, initialDivision = 'all', initialM
       ) : (
         <div className="max-w-[1440px] mx-auto px-4 md:px-8">
           <div className="masonry-grid">
-            {visible.map(item => (
-              <MediaCard
-                key={item.id}
-                media={item}
-                creator={creatorMap[item.creator]}
-              />
-            ))}
+            {withAds(visible, 'explore').map(item =>
+              isAd(item)
+                ? <AdCard key={item.key} />
+                : (
+                  <MediaCard
+                    key={item.id}
+                    media={item}
+                    creator={creatorMap[item.creator]}
+                  />
+                )
+            )}
           </div>
 
           {hasMore && (
