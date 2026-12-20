@@ -1,0 +1,49 @@
+---
+import { ADS, adsActive } from '@/config/ads';
+/**
+ * Static-page ad slot (detail pages, tag pages). Emits nothing unless ads are active.
+ * Reserves its height to avoid layout shift, shows a visible "Ad" tag, and the ad
+ * network script is loaded only when the slot is near the viewport.
+ */
+interface Props { variant?: 'inarticle' | 'feed' }
+const { variant = 'inarticle' } = Astro.props;
+const show = adsActive();
+---
+{show && (
+  <aside class="senses-ad relative mb-14 max-w-[760px] rounded-xl overflow-hidden bg-senses-surface border border-senses-border" style="min-height:250px" aria-label="Advertisement" data-ad-slot>
+    <span class="absolute top-2 left-2 z-10 px-1.5 py-0.5 rounded bg-black/55 text-white/80 text-[9px] uppercase tracking-wider">{ADS.label}</span>
+    <ins
+      class="adsbygoogle"
+      style="display:block;min-height:250px"
+      data-ad-client={ADS.client}
+      data-ad-slot={ADS.feedSlot}
+      data-ad-format="fluid"
+      data-ad-layout-key={ADS.feedLayoutKey || undefined}
+    ></ins>
+  </aside>
+)}
+{show && (
+  <script is:inline define:vars={{ client: ADS.client }}>
+    (function () {
+      if (window.__sensesAdsInit) return; window.__sensesAdsInit = true;
+      var slots = document.querySelectorAll('[data-ad-slot]');
+      if (!slots.length || !('IntersectionObserver' in window)) return;
+      var loaded = false;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          if (!loaded) {
+            loaded = true;
+            var s = document.createElement('script');
+            s.async = true; s.crossOrigin = 'anonymous';
+            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + client;
+            document.head.appendChild(s);
+          }
+          try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (err) {}
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: '300px' });
+      slots.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+)}

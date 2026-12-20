@@ -9,6 +9,7 @@ import { PixabayTagSection } from '@/components/media/PixabayTagSection';
 import { RelatedMedia }  from '@/components/media/RelatedMedia';
 import RelatedLinks from '@/components/media/RelatedLinks.astro';
 import ItemAbout from '@/components/media/ItemAbout.astro';
+import AdSlot from '@/components/ads/AdSlot.astro';
 import { getRelatedItems, getMoreFromCreator, getNeighbors, cleanName } from '@/lib/utils/relatedIndex';
 import NeighborNav from '@/components/media/NeighborNav.astro';
 import { provider }     from '@/lib/providers';
@@ -854,6 +855,7 @@ if (document.readyState === 'loading') {
         durationSec={mediaKind === 'video' ? (videoData as any)?.duration : undefined}
       />
 
+      <AdSlot />
       <RelatedLinks items={relatedItems} heading={`More free ${kindLabel[media.type] ?? 'media'} like this`} />
       <RelatedLinks items={moreFromCreator} heading={`More from ${creatorLabel}`} />
       <NeighborNav prev={neighbors.prev} next={neighbors.next} noun={({ photo: 'photo', vector: 'vector', illustration: 'illustration', video: 'video', model: '3D model' } as Record<string, string>)[media.type] ?? 'item'} />

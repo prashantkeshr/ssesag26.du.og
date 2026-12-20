@@ -1,4 +1,5 @@
 ---
+import AdSlot from '@/components/ads/AdSlot.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { MediaCard } from '@/components/media/MediaCard';
 import { provider }  from '@/lib/providers';
@@ -171,6 +172,7 @@ const schema = {
         </section>
       )}
 
+      <AdSlot />
       <RelatedLinks items={staticTagItems.items} heading={`Top free ${displayTag} images`} />
 
       <!-- Pixabay tag images (client-side loaded) -->

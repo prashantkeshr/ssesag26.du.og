@@ -1,4 +1,5 @@
 ﻿---
+import { ADS } from '@/config/ads';
 import '../styles/globals.css';
 import GlobalNav      from '@components/layout/GlobalNav';
 import SearchOverlay   from '@components/layout/SearchOverlay';
@@ -109,6 +110,7 @@ const fullTitle = title.includes('Senses') ? title : `${title} — Senses`;
 
   <!-- Webmaster verification -->
   {googleVerify && <meta name="google-site-verification" content={googleVerify} />}
+  {ADS.client && <meta name="google-adsense-account" content={ADS.client} />}
   {bingVerify   && <meta name="msvalidate.01"            content={bingVerify} />}
   {yandexVerify && <meta name="yandex-verification"      content={yandexVerify} />}
   <!-- Legacy image hint for crawlers -->

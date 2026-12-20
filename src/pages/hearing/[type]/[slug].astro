@@ -8,6 +8,7 @@ import { CommentsSection } from '@/components/social/CommentsSection';
 import { RelatedMedia }  from '@/components/media/RelatedMedia';
 import RelatedLinks from '@/components/media/RelatedLinks.astro';
 import ItemAbout from '@/components/media/ItemAbout.astro';
+import AdSlot from '@/components/ads/AdSlot.astro';
 import { getRelatedItems, getMoreFromCreator, getNeighbors, cleanName } from '@/lib/utils/relatedIndex';
 import NeighborNav from '@/components/media/NeighborNav.astro';
 import { provider }     from '@/lib/providers';
@@ -514,6 +515,7 @@ const artistLabel = (isPb ? (media as any).creatorName : creator?.displayName) ?
         durationSec={durationSec}
       />
 
+      <AdSlot />
       <RelatedLinks items={relatedTracks} heading="More free music like this" />
       <RelatedLinks items={moreFromArtist} heading={`More from ${artistLabel}`} />
       <NeighborNav prev={neighbors.prev} next={neighbors.next} noun="track" />
