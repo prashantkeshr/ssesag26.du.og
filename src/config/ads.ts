@@ -5,7 +5,7 @@
 export const ADS = {
   enabled: false,
   /** e.g. 'ca-pub-1234567890123456' */
-  client: '',
+  client: 'ca-pub-3931641803753784',
   /** In-feed (native) ad unit id created in the ad account. */
   feedSlot: '',
   /** Optional layout key that matches the in-feed unit's style (from the ad account). */
