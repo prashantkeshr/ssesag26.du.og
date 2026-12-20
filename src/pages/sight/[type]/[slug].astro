@@ -232,7 +232,7 @@ const tagHref = (tag: string) => {
 const licenseLabels: Record<string, string> = {
   cc0: 'CC0 Public Domain', 'cc-by': 'Creative Commons BY', 'cc-by-sa': 'Creative Commons BY-SA',
   editorial: 'Editorial Use Only', commercial: 'Commercial License',
-  'senses-original': 'Senses Original', placeholder: 'Placeholder (V1)', pixabay: 'Pixabay License',
+  'senses-original': 'Senses Original', placeholder: 'Placeholder (V1)', pixabay: 'Free to use',
 };
 
 const siteRoot = 'https://senses.dhurta.org';
@@ -444,7 +444,7 @@ if (document.readyState === 'loading') {
         "width": imgData?.width ?? undefined,
         "height": imgData?.height ?? undefined,
         "encodingFormat": "image/jpeg",
-        "creator": { "@type": creatorLabel !== 'Unknown' ? "Person" : "Organization", "name": creatorLabel !== 'Unknown' ? creatorLabel : "Pixabay Contributor" },
+        "creator": { "@type": creatorLabel !== 'Unknown' ? "Person" : "Organization", "name": creatorLabel !== 'Unknown' ? creatorLabel : "Contributor" },
         "creditText": creatorLabel,
         "copyrightNotice": "Free for commercial use – no attribution required",
         "license": "https://pixabay.com/service/license-summary/",
@@ -781,12 +781,8 @@ if (document.readyState === 'loading') {
           <!-- Pixabay source icon (no link, per design constraints) -->
           {isPb && (
             <div class="rounded-xl bg-senses-surface border border-senses-border p-4 flex items-center gap-3">
-              <svg viewBox="0 0 48 48" class="w-7 h-7 flex-shrink-0" aria-label="Pixabay">
-                <circle cx="24" cy="24" r="24" fill="#1DA462"/>
-                <path d="M18.5 14h4.2l2.3 6.2 2.3-6.2h4.2l-4.5 10.1 4.8 9.9h-4.2l-2.6-6.7-2.6 6.7h-4.2l4.8-9.9z" fill="#fff"/>
-              </svg>
               <div>
-                <p class="text-senses-text-2 text-xs font-medium">Pixabay</p>
+                <p class="text-senses-text-2 text-xs font-medium"><a href="/sources/" class="underline underline-offset-2 hover:text-senses-accent">Source</a></p>
                 <p class="text-senses-text-3 text-[10px]">
                   {mediaKind === 'video' ? 'Video source' : mediaKind === 'model' ? '3D model source' : 'Image source'}
                 </p>

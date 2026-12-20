@@ -64,6 +64,7 @@ export async function getSitemapGroups(): Promise<Map<string, string[]>> {
     url('/faq', { priority: '0.7', freq: 'monthly' }),
     url('/creators', { priority: '0.7', freq: 'weekly' }),
     url('/licensing', { priority: '0.6', freq: 'monthly' }),
+    url('/sources', { priority: '0.5', freq: 'monthly' }),
     url('/privacy', { priority: '0.5', freq: 'monthly' }),
     url('/terms', { priority: '0.5', freq: 'monthly' }),
     url('/royalty-free-images', { priority: '0.9', freq: 'weekly' }),

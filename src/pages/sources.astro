@@ -1,0 +1,69 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const sections = [
+  {
+    h: 'What Senses is',
+    p: ['Senses is a discovery platform. It helps people around the world find free-to-use images, vector graphics, illustrations, videos, music and 3D models shared by creators and free media libraries. Senses organises and presents this media so it is easier to browse, search and compare.'],
+  },
+  {
+    h: 'Where the media comes from',
+    p: [
+      'The media shown on Senses is gathered from freely available media libraries and from the creators who contribute to them. Most items come from the community library at <a href="https://pixabay.com" rel="noopener" class="underline underline-offset-2 hover:text-senses-accent">pixabay.com</a>, whose contributors share their work under the <a href="https://pixabay.com/service/license-summary/" rel="noopener" class="underline underline-offset-2 hover:text-senses-accent">Pixabay Content License</a>. Other items may come from other free-to-use sources and are shown under the terms stated for them.',
+      'Each item page names the creator where that information is available. Rights in the media remain with the creators and the original libraries.',
+    ],
+  },
+  {
+    h: 'What you can generally do',
+    p: ['Under the licenses that apply to most items on Senses, you may usually download and use media for personal and commercial projects without asking permission and without giving credit, although credit is always appreciated. You may usually edit, crop and adapt it.'],
+  },
+  {
+    h: 'What you should not do',
+    p: ['Licenses differ from item to item, so please read the license that applies to what you download. In general, free-use licenses do not allow you to sell or redistribute unmodified files on a stand-alone basis, to suggest that a creator or a person shown in the media endorses you or your product, or to use recognisable people, brands, logos or artwork in a way that misleads or harms them. Some content may need additional permission for certain uses, for example trademarks, identifiable people or private property.'],
+  },
+  {
+    h: 'How files are delivered',
+    p: ['Senses does not host the media files themselves. Previews, downloads, streams and 3D models are delivered directly from the servers of the original source. Senses keeps an index of titles, descriptions, tags and links so you can find them.'],
+  },
+  {
+    h: 'Disclaimer',
+    p: [
+      'Media on Senses is provided as is, for the benefit of people who are looking for freely available material. Senses does not own this media, does not claim authorship of it, and is not affiliated with, sponsored by or endorsed by the creators or libraries it links to. License terms can change at the source; you are responsible for checking the current terms before you use any item.',
+      'Senses cannot guarantee that every item is free of third-party rights such as trademarks, model or property releases, or that it is suitable for a particular purpose.',
+    ],
+  },
+  {
+    h: 'Removal and rights requests',
+    p: ['If you are a creator or rights holder and would like an item corrected, credited or removed from Senses, please contact us and we will review it promptly: <a href="mailto:Senses.dhurta@outlook.com" class="underline underline-offset-2 hover:text-senses-accent">Senses.dhurta@outlook.com</a>. Please include the page address of the item.'],
+  },
+];
+---
+
+<BaseLayout
+  title="Sources & Licensing — Senses"
+  description="Where the free media on Senses comes from, how it is licensed, what you can and cannot do with it, and how to contact us about removal requests."
+>
+  <div class="pt-[var(--nav-height)] pb-24">
+    <div class="max-w-[760px] mx-auto px-4 md:px-8 py-12">
+      <p class="text-senses-text-3 text-xs uppercase tracking-wider mb-3">Source</p>
+      <h1 class="text-display-md text-senses-text mb-4">Sources &amp; Licensing</h1>
+      <p class="text-senses-text-2 text-base leading-relaxed mb-10">
+        Senses brings together freely available media shared by creators and free libraries around the world.
+        This page explains where it comes from and how to use it responsibly.
+      </p>
+
+      {sections.map(s => (
+        <section class="mb-9">
+          <h2 class="text-senses-text text-lg font-light mb-3">{s.h}</h2>
+          {s.p.map(t => <p class="text-senses-text-2 text-sm leading-relaxed mb-3" set:html={t} />)}
+        </section>
+      ))}
+
+      <p class="text-senses-text-3 text-xs mt-12">
+        See also: <a href="/licensing/" class="underline underline-offset-2 hover:text-senses-accent">Licensing overview</a> ·
+        <a href="/terms/" class="underline underline-offset-2 hover:text-senses-accent">Terms</a> ·
+        <a href="/privacy/" class="underline underline-offset-2 hover:text-senses-accent">Privacy</a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

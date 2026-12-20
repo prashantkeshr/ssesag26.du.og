@@ -6,7 +6,7 @@
 
 Senses combines two creative divisions: **SIGHT** (photos, videos, illustrations, vectors, 3D renders, GIFs) and **HEARING** (music tracks, sound effects, ambient soundscapes, lo-fi loops). The platform is built around discovery — editorial curation, mood-based browsing, trending charts, and a full-screen reel feed.
 
-The site is built with Astro + React and served as a static site from GitHub Pages. Content is sourced from Pixabay (CC0).
+The site is built with Astro + React and served as a static site from GitHub Pages. Media is sourced from free media libraries and shared under the licenses described at https://senses.dhurta.org/sources/ .
 
 ## Content types
 
