@@ -3,6 +3,7 @@ import { MediaCard } from './MediaCard';
 import type { Media } from '@/types/index';
 import { AdCard } from '@/components/ads/AdCard';
 import { withAds, isAd } from '@/lib/utils/adPlacement';
+import { newPage } from '@/lib/utils/viewerData';
 
 interface LoadMoreGridProps {
   initialItems:  Media[];
@@ -40,8 +41,9 @@ export function LoadMoreGrid({
       const res = await fetch(url);
       if (!res.ok) { setExhausted(true); setLoading(false); return; }
       const chunk: Record<string, unknown>[] = await res.json();
-      const fresh = chunk
-        .map(toMedia)
+      const types = [...new Set(initialItems.map(m => m.type))];
+      const added = (await Promise.all(types.map(t => newPage(t, chunkIndex - startChunk)))).flat();
+      const fresh = [...added, ...chunk.map(toMedia)]
         .filter(m => !seenIds.has(m.id));
       if (fresh.length === 0) {
         setExhausted(true);

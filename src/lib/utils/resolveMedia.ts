@@ -2,6 +2,7 @@ import type { Media } from '@/types/index';
 import { pixabayProvider }      from '@/lib/providers/pixabayProvider';
 import { pixabayVideoProvider } from '@/lib/providers/pixabayVideoProvider';
 import { pixabayMusicProvider } from '@/lib/providers/pixabayMusicProvider';
+import { newById } from '@/lib/utils/viewerData';
 
 let models: Promise<Map<string, Media>> | null = null;
 
@@ -24,6 +25,8 @@ function withDefaults(m: any): Media {
 }
 
 async function resolveOne(id: string): Promise<Media | null> {
+  const fresh = await newById(id);
+  if (fresh) return fresh;
   try {
     if (id.startsWith('pvid-')) return await pixabayVideoProvider.getMediaById(id);
     if (id.startsWith('pmus-')) return await pixabayMusicProvider.getMediaById(id);

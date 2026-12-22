@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { newPage, NEW_TYPES } from '@/lib/utils/viewerData';
 import type { Media, Creator } from '@/types/index';
 import { MediaCard }      from '@/components/media/MediaCard';
 import { AdCard }         from '@/components/ads/AdCard';
@@ -17,13 +18,18 @@ interface Props {
 
 const PAGE = 24;
 
-export function ExploreGrid({ media, creators, initialDivision = 'all', initialMood = 'all' }: Props) {
+export function ExploreGrid({ media: curated, creators, initialDivision = 'all', initialMood = 'all' }: Props) {
   const [division,    setDivision]   = useState<Division>(initialDivision);
   const [typeFilter,  setTypeFilter] = useState('all');
   const [moodFilter,  setMoodFilter] = useState(initialMood);
   const [sort,        setSort]       = useState<Sort>('trending');
   const [page,        setPage]       = useState(1);
   const [showMoods,   setShowMoods]  = useState(initialMood !== 'all');
+
+  const [fresh, setFresh] = useState<Media[]>([]);
+  useEffect(() => { Promise.all(NEW_TYPES.map(t => newPage(t, 0))).then(r => setFresh(r.flat())); }, []);
+  const media = useMemo(() => [...curated, ...fresh], [curated, fresh]);
+  const freshIds = useMemo(() => new Set(fresh.map(m => m.id)), [fresh]);
 
   const creatorMap = useMemo(
     () => Object.fromEntries(creators.map(c => [c.id, c])),
@@ -53,7 +59,7 @@ export function ExploreGrid({ media, creators, initialDivision = 'all', initialM
     if (typeFilter !== 'all') items = items.filter(m => m.type === typeFilter);
     if (moodFilter !== 'all') items = items.filter(m => m.moods.includes(moodFilter));
 
-    return [...items].sort((a, b) => {
+    const sorted = [...items].sort((a, b) => {
       if (sort === 'trending') {
         const diff = (b.trending ? 1 : 0) - (a.trending ? 1 : 0);
         return diff !== 0 ? diff : b.stats.views - a.stats.views;
@@ -61,7 +67,17 @@ export function ExploreGrid({ media, creators, initialDivision = 'all', initialM
       if (sort === 'latest')  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       return b.stats.likes - a.stats.likes;
     });
-  }, [media, division, typeFilter, sort]);
+    // Weave new arrivals in (every third card) so they are not buried under older, more-viewed items
+    const older = sorted.filter(m => !freshIds.has(m.id));
+    const added = sorted.filter(m => freshIds.has(m.id));
+    const mixed: Media[] = [];
+    for (let o = 0, n = 0; o < older.length || n < added.length;) {
+      if (o < older.length) mixed.push(older[o++]);
+      if (o < older.length) mixed.push(older[o++]);
+      if (n < added.length) mixed.push(added[n++]);
+    }
+    return mixed;
+  }, [media, freshIds, division, typeFilter, sort]);
 
   const visible = filtered.slice(0, page * PAGE);
   const hasMore = visible.length < filtered.length;

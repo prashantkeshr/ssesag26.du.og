@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ViewerPage } from '@/components/media/ViewerPage';
+---
+
+<BaseLayout title="Viewer — Senses" description="View and download free media on Senses." noIndex={true}>
+  <div class="pt-[var(--nav-height)] pb-24">
+    <div class="max-w-[1100px] mx-auto px-4 md:px-8 py-8">
+      <ViewerPage client:only="react" />
+    </div>
+  </div>
+</BaseLayout>

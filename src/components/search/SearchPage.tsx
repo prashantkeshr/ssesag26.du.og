@@ -7,6 +7,8 @@ import { addSearchHistory } from '@/lib/utils/localState';
 import { SearchSuggestedSection } from './SearchSuggestedSection';
 
 // Converts a raw tag-file item into the Media shape SearchPage can render
+import { newByTag } from '@/lib/utils/viewerData';
+
 function tagItemToMedia(item: any): Media {
   return {
     id: item.id, type: (item.type ?? 'photo') as Media['type'],
@@ -176,12 +178,13 @@ export function SearchPage({ media, creators }: Props) {
       setPbLoading(true);
       for (const s of slugs) {
         try {
+          const added = await newByTag(s);
           const res = await fetch(`/data/pb/tags/${encodeURIComponent(s)}.json`);
-          if (!res.ok || cancelled) continue;
-          const data = await res.json();
+          if (cancelled || (!res.ok && !added.length)) continue;
+          const data = res.ok ? await res.json() : {};
           if (cancelled) return;
-          setPbItems((data.items ?? []).map(tagItemToMedia));
-          setPbTotal(data.total ?? 0);
+          setPbItems([...added, ...(data.items ?? []).map(tagItemToMedia)]);
+          setPbTotal((data.total ?? 0) + added.length);
           setPbTagSlug(s);
           setPbLoading(false);
           return;

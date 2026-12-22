@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { NewArrivals } from '@/components/media/NewArrivals';
+---
+
+<BaseLayout title="New Arrivals — Free Photos, Videos, Music and 3D | Senses" description="The latest free photos, vectors, illustrations, videos, music tracks and 3D models added to Senses.">
+  <div class="pt-[var(--nav-height)] pb-24">
+    <div class="max-w-[1440px] mx-auto px-4 md:px-8 py-10">
+      <h1 class="text-display-md text-senses-text mb-2">New arrivals</h1>
+      <p class="text-senses-text-3 text-sm mb-8">The latest additions to the library.</p>
+      <NewArrivals client:only="react" />
+    </div>
+  </div>
+</BaseLayout>

@@ -110,7 +110,9 @@ export function MediaCard({ media, creator, layout = 'masonry' }: MediaCardProps
 
   const isAudio = media.division === 'hearing';
   const isVideo = media.type === 'video';
-  const href = isAudio
+  const href = (media as { viewer?: boolean }).viewer
+    ? `/view/?id=${media.id}`
+    : isAudio
     ? `/hearing/${media.type}/${media.slug}/`
     : `/sight/${media.type}/${media.slug}/`;
 
