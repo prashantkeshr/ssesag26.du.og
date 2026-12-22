@@ -9,6 +9,7 @@ interface Props {
 }
 
 const LICENSE_INFO: Record<string, { label: string; free: boolean; note: string }> = {
+  pixabay:        { label: 'Free to use',            free: true,  note: 'Free for personal and commercial use. See Sources & Licensing for details.' },
   cc0:            { label: 'CC0 Public Domain',      free: true,  note: 'Free for any use. No attribution required.' },
   'cc-by':        { label: 'Creative Commons BY',    free: true,  note: 'Free to use with attribution to the creator.' },
   'cc-by-sa':     { label: 'Creative Commons BY-SA', free: true,  note: 'Free with attribution; derivatives must use the same license.' },
