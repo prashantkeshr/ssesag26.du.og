@@ -1,5 +1,6 @@
 ---
 import BaseLayout       from '@/layouts/BaseLayout.astro';
+import { Turntable }    from '@/components/media/Turntable';
 import { MediaHero }    from '@/components/media/MediaHero';
 import { MediaActions } from '@/components/media/MediaActions';
 import { MediaCard }    from '@/components/media/MediaCard';
@@ -249,157 +250,6 @@ const neighbors = getNeighbors(media.slug, 'sight', media.type);
 const creatorLabel = (isPb ? (media as any).creatorName : creator?.displayName) ?? 'Unknown';
 ---
 
-{mediaKind === 'model' && (
-  <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js" is:inline></script>
-)}
-
-{mediaKind === 'model' && (
-<script type="module" is:inline>
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/controls/OrbitControls.js';
-
-function initModelPage() {
-  var mv        = document.getElementById('senses-model-viewer');
-  var container = document.getElementById('three-container');
-  var hintEl    = document.getElementById('hint-text');
-  if (!container) return;
-
-  var started = false;
-
-  function launchThree() {
-    if (started) return;
-    started = true;
-
-    if (mv) mv.style.display = 'none';
-    container.classList.remove('hidden');
-    container.style.display = 'block';
-    if (hintEl) hintEl.textContent = 'Drag to orbit · Scroll to zoom';
-
-    var posterSrc = container.dataset.poster || '';
-    var w = container.offsetWidth  || 800;
-    var h = container.offsetHeight || 600;
-
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
-    renderer.setClearColor(0x000000, 0);
-    container.appendChild(renderer.domElement);
-
-    var scene  = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
-    camera.position.set(0, 0.3, 3.8);
-
-    var controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping  = true;
-    controls.dampingFactor  = 0.06;
-    controls.minDistance    = 1.5;
-    controls.maxDistance    = 8;
-    controls.autoRotate     = true;
-    controls.autoRotateSpeed = 1.2;
-
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-    var key = new THREE.DirectionalLight(0xffffff, 2.2);
-    key.position.set(3, 5, 4);
-    scene.add(key);
-    var fill = new THREE.DirectionalLight(0x8faec0, 0.7);
-    fill.position.set(-4, 1, 1);
-    scene.add(fill);
-    var rim = new THREE.DirectionalLight(0xff2d55, 0.5);
-    rim.position.set(0, -4, -3);
-    scene.add(rim);
-
-    // Thumbnail texture displayed on a 3-D gallery frame
-    var texLoader = new THREE.TextureLoader();
-    texLoader.load(
-      posterSrc,
-      function(texture) {
-        var aspect = (texture.image.naturalWidth || 1) / (texture.image.naturalHeight || 1);
-        var W = 2.2 * Math.min(aspect, 1.6);
-        var H = 2.2 / Math.max(aspect, 0.625);
-        var D = 0.14;
-
-        var frontMat = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.2, metalness: 0.1 });
-        var sideMat  = new THREE.MeshStandardMaterial({ color: 0x0e0e1a, roughness: 0.5, metalness: 0.85 });
-        var geo  = new THREE.BoxGeometry(W, H, D);
-        // faces: +x, -x, +y, -y, +z (front), -z
-        var mesh = new THREE.Mesh(geo, [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
-        scene.add(mesh);
-
-        // Neon edge lines
-        var edges   = new THREE.EdgesGeometry(geo);
-        var edgeMat = new THREE.LineBasicMaterial({ color: 0xff2d55, transparent: true, opacity: 0.35 });
-        mesh.add(new THREE.LineSegments(edges, edgeMat));
-
-        // Reflective plinth
-        var pGeo = new THREE.CylinderGeometry(0.85, 1.05, 0.08, 48);
-        var pMat = new THREE.MeshStandardMaterial({ color: 0x080812, roughness: 0.12, metalness: 0.96 });
-        var plinth = new THREE.Mesh(pGeo, pMat);
-        plinth.position.y = -(H / 2 + 0.1);
-        scene.add(plinth);
-      },
-      undefined,
-      function() {
-        // Texture load failed: plain metallic slab
-        var geo  = new THREE.BoxGeometry(2.2, 2.2, 0.12);
-        var mat  = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.35, metalness: 0.8 });
-        scene.add(new THREE.Mesh(geo, mat));
-      }
-    );
-
-    function animate() {
-      requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
-    }
-    animate();
-
-    var ro = new ResizeObserver(function() {
-      var nw = container.offsetWidth, nh = container.offsetHeight;
-      if (!nw || !nh) return;
-      camera.aspect = nw / nh;
-      camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
-    });
-    ro.observe(container);
-  }
-
-  if (mv) {
-    mv.addEventListener('error', launchThree);
-    mv.addEventListener('load', function() {
-      started = true;
-      if (hintEl) hintEl.textContent = 'Drag to orbit · Scroll to zoom · Two-finger pan';
-    });
-  }
-  setTimeout(function() { if (!started) launchThree(); }, 15000);
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initModelPage);
-} else {
-  initModelPage();
-}
-</script>
-)}
-
-<script is:inline>
-  (function() {
-    var _s = null;
-    function applyAmbient(c, e) {
-      if (_s) { _s.remove(); _s = null; }
-      if (!e || !c) return;
-      var el = document.createElement('style');
-      el.id = 'senses-ambient-body';
-      el.textContent = 'body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 80% 45% at 50% 0%,' + c + '18 0%,transparent 70%);transition:opacity 1s ease}';
-      document.head.appendChild(el);
-      _s = el;
-    }
-    window.addEventListener('senses:ambient', function(e) { applyAmbient(e.detail.color, e.detail.enabled); });
-  })();
-</script>
-
 <BaseLayout
   title={media.seo.title}
   description={media.seo.description}
@@ -496,54 +346,16 @@ if (document.readyState === 'loading') {
 
       <!-- ── 3D MODEL VIEWER ────────────────────────────────────────────────── -->
       {mediaKind === 'model' && modelData && (
-        <div id="model-viewer-wrap" class="mb-3 rounded-xl overflow-hidden bg-senses-surface border border-senses-border shadow-xl shadow-black/30">
-          <div class="relative" style="height: min(75vh, 600px);">
-            <!-- model-viewer: works when CDN allows GLB access -->
-            <model-viewer
-              id="senses-model-viewer"
-              src={modelData.modelUrl}
-              poster={modelData.previewUrl ?? media.thumbnail}
-              alt={media.title}
-              ar
-              auto-rotate
-              camera-controls
-              shadow-intensity="1"
-              exposure="1"
-              environment-image="neutral"
-              style="width:100%;height:100%;background:transparent;"
-            ></model-viewer>
-
-            <!-- Hint overlay — updated by script when model loads/fails -->
-            <div id="model-hint" class="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none z-10">
-              <div class="flex items-center gap-3 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/10 text-white/60 text-[10px]">
-                <span id="hint-text">Loading 3D model…</span>
-              </div>
-            </div>
-
-            <!-- Three.js WebGL 3D fallback (real orbit + zoom + lighting) -->
-            <div
-              id="three-container"
-              data-poster={modelData.previewUrl ?? media.thumbnail}
-              class="absolute inset-0 hidden"
-            ></div>
-          </div>
+        <div class="mb-3">
+          <Turntable client:load preview={modelData.previewUrl ?? media.thumbnail} alt={media.title} />
         </div>
-        <!-- Open 3D Model action strip -->
+      )}
+      {mediaKind === 'model' && modelData?.sourceUrl && (
         <div class="mb-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-senses-surface/50 border border-senses-border">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4 text-senses-text-3 flex-shrink-0">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>
-          </svg>
-          <span class="text-senses-text-3 text-xs flex-1">3D model — interact above, or open the raw file in a compatible viewer</span>
-          <a
-            href={modelData.modelUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-senses-surface border border-senses-border text-senses-text-2 hover:text-senses-text hover:border-senses-border-2 text-xs transition-all"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-3.5 h-3.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
-            </svg>
-            Open .glb
+          <span class="text-senses-text-3 text-xs flex-1">The 3D file (GLB) is downloaded from its source page.</span>
+          <a href={modelData.sourceUrl} target="_blank" rel="noopener noreferrer"
+            class="px-3 py-1.5 rounded-lg bg-senses-surface border border-senses-border text-senses-text-2 hover:text-senses-text hover:border-senses-border-2 text-xs transition-all">
+            Get 3D file
           </a>
         </div>
       )}

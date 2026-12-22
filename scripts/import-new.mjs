@@ -66,10 +66,10 @@ function music(r) {
   };
 }
 function model(r) {
-  if (!r.model_origin_glb_link || !r.cdn_preview_png) return null;
+  if (!r.page_url || !r.cdn_preview_png) return null;
   return {
     i: `p3d-${r.asset_id}`, k: 'model', t: `${r.model_name || r.title || 'Untitled'} — Free 3D Model`, g: splitTags(r.tags),
-    u: r.author?.name || 'Unknown', th: r.cdn_preview_png, p: r.model_origin_glb_link, f: r.model_origin_glb_link,
+    u: r.author?.name || 'Unknown', th: r.cdn_preview_png, p: '', f: '', s: r.page_url || '', // the harvested .glb address is a guess; link the source page
     w: 1, h: 1, v: 0, l: 0, rank: Number(r.asset_id) || 0,
   };
 }

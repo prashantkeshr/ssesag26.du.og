@@ -7,7 +7,7 @@ export const NEW_TYPES = ['photo', 'illustration', 'vector', 'video', 'track', '
 
 interface Compact {
   i: string; k: string; t: string; g: string[]; u: string; th: string; p: string; f: string;
-  w?: number; h?: number; d?: number; v: number; l: number;
+  w?: number; h?: number; d?: number; v: number; l: number; s?: string;
 }
 
 const cache = new Map<string, Promise<any>>();
@@ -24,7 +24,7 @@ export function expand(c: Compact): Media {
   const data =
     c.k === 'video' ? { streamUrl: c.p, fullUrl: c.f, thumbnail: c.th, width: w, height: h, duration: c.d ?? 0, format: 'mp4' } :
     c.k === 'track' ? { streamUrl: c.p, downloadUrl: c.f, artworkUrl: c.th, duration: c.d ?? 0, format: 'MP3', waveformData: [] } :
-    c.k === 'model' ? { modelUrl: c.p, previewUrl: c.th, format: 'glb' } :
+    c.k === 'model' ? { sourceUrl: c.s, previewUrl: c.th, format: 'glb' } :
     { thumbnailUrl: c.th, previewUrl: c.p, fullUrl: c.f, width: w, height: h, aspectRatio: `${w}:${h}`, format: 'jpg', altText: c.t, colors: [] };
   return {
     id: c.i, slug: c.i, type: c.k as Media['type'], division: c.k === 'track' ? 'hearing' : 'sight',

@@ -1,22 +1,13 @@
-import { createElement, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Turntable } from './Turntable';
 import type { Media } from '@/types/index';
 import { MediaCard } from './MediaCard';
 import { MediaActions } from './MediaActions';
 import { newById, newByTag } from '@/lib/utils/viewerData';
 
-const MODEL_VIEWER = 'https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
-
 function Stage({ media }: { media: Media }) {
   const d = media.data as any;
-  const [failed, setFailed] = useState(false);
   const kind = media.type as string;
-
-  useEffect(() => {
-    if (kind !== 'model' || document.querySelector(`script[src="${MODEL_VIEWER}"]`)) return;
-    const s = document.createElement('script');
-    s.type = 'module'; s.src = MODEL_VIEWER;
-    document.head.appendChild(s);
-  }, [kind]);
 
   if (kind === 'video') {
     return <video src={d.streamUrl} poster={media.thumbnail} controls playsInline className="w-full max-h-[70vh] bg-black rounded-xl" />;
@@ -29,14 +20,8 @@ function Stage({ media }: { media: Media }) {
       </div>
     );
   }
-  if (kind === 'model' && !failed) {
-    return createElement('model-viewer', {
-      src: d.modelUrl, poster: media.thumbnail, alt: media.title, 'camera-controls': true, 'auto-rotate': true,
-      style: { width: '100%', height: '60vh' }, class: 'rounded-xl bg-senses-surface',
-      ref: (el: HTMLElement | null) => el?.addEventListener('error', () => setFailed(true), { once: true }),
-    });
-  }
-  return <img src={kind === 'model' ? media.thumbnail : d.previewUrl} alt={media.title} className="mx-auto max-h-[75vh] max-w-full rounded-xl" />;
+  if (kind === 'model') return <Turntable preview={media.thumbnail} alt={media.title} />;
+  return <img src={d.previewUrl} alt={media.title} className="mx-auto max-h-[75vh] max-w-full rounded-xl" />;
 }
 
 export function ViewerPage() {

@@ -91,6 +91,12 @@ export function MediaActions({ media }: Props) {
 
   const handleDownload = useCallback(async () => {
     const d = media.data as any;
+    if ((media.type as string) === 'model') {
+      // The model file is only offered on its source page
+      if (d.sourceUrl) window.open(d.sourceUrl, '_blank', 'noopener,noreferrer');
+      else toast('No download available', 'error');
+      return;
+    }
     const url = d.downloadUrl ?? d.fullUrl ?? d.streamUrl ?? d.previewUrl ?? d.thumbnailUrl;
     if (!url) { toast('No download available', 'error'); return; }
 
@@ -180,6 +186,7 @@ export function MediaActions({ media }: Props) {
         </button>
 
         {/* View Full Size */}
+        {!(media as { viewer?: boolean }).viewer && (media.type as string) !== 'model' && (
         <button
           onClick={handleViewFullSize}
           className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-senses-surface border border-senses-border text-senses-text-2 hover:border-senses-border-2 hover:text-senses-text transition-all duration-200"
@@ -189,6 +196,7 @@ export function MediaActions({ media }: Props) {
           </svg>
           View Full Size
         </button>
+        )}
 
         {/* Download */}
         <button

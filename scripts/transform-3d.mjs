@@ -93,7 +93,7 @@ for await (const line of rl) {
     stats:         { views: 0, downloads: 0, likes: 0 },
     datePublished: r.date_published || '',
     data: {
-      modelUrl:   r.model_origin_glb_link,
+      sourceUrl:  r.page_url,
       previewUrl: r.cdn_preview_png,
       format:     'glb',
     },
