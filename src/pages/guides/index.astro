@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { guides, GUIDES_UPDATED } from '@/data/guides';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Guides — Senses',
+  url: 'https://senses.dhurta.org/guides/',
+  description: 'Practical guides for using free photos, music, video, vectors and 3D models well and responsibly.',
+  hasPart: guides.map(g => ({ '@type': 'Article', headline: g.title, url: `https://senses.dhurta.org/guides/${g.slug}/` })),
+};
+---
+
+<BaseLayout
+  title="Guides for Using Free Media — Senses"
+  description="Practical guides for using free photos, music, video, vectors and 3D models well: choosing, optimising, licensing and creative tips."
+  schema={schema}
+>
+  <div class="pt-[var(--nav-height)] pb-24">
+    <div class="max-w-[980px] mx-auto px-4 md:px-8 py-12">
+      <p class="text-senses-text-3 text-xs uppercase tracking-wider mb-3">Guides</p>
+      <h1 class="text-display-md text-senses-text mb-4">Using free media well</h1>
+      <p class="text-senses-text-2 text-base leading-relaxed max-w-[680px] mb-10">
+        Short, practical articles on choosing, preparing and using free photos, music, video, vectors and 3D models,
+        and on checking licences before you publish. Last updated {GUIDES_UPDATED}.
+      </p>
+
+      <ul class="grid sm:grid-cols-2 gap-4 list-none p-0 m-0">
+        {guides.map(g => (
+          <li>
+            <a href={`/guides/${g.slug}/`} class="block h-full p-5 rounded-2xl bg-senses-surface border border-senses-border hover:border-senses-border-2 transition-colors group">
+              <span class="text-[10px] uppercase tracking-wider text-senses-text-3">{g.category} · {g.minutes} min read</span>
+              <h2 class="text-senses-text text-lg font-light mt-2 mb-2 group-hover:text-senses-accent transition-colors">{g.title}</h2>
+              <p class="text-senses-text-3 text-sm leading-relaxed">{g.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

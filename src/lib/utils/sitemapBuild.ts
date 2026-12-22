@@ -1,4 +1,5 @@
 /** Build-time sitemap groups. Each group becomes one sitemap file listed in the sitemap index. */
+import { guides } from '@/data/guides';
 import { provider } from '@/lib/providers';
 import topTagsRaw from '@data/pb/top-tags.json';
 import { slugifyTag } from '@/lib/utils/formatters';
@@ -65,6 +66,8 @@ export async function getSitemapGroups(): Promise<Map<string, string[]>> {
     url('/creators', { priority: '0.7', freq: 'weekly' }),
     url('/licensing', { priority: '0.6', freq: 'monthly' }),
     url('/sources', { priority: '0.5', freq: 'monthly' }),
+    url('/guides', { priority: '0.7', freq: 'monthly' }),
+    ...guides.map(g => url(`/guides/${g.slug}`, { priority: '0.7', freq: 'monthly' })),
     url('/privacy', { priority: '0.5', freq: 'monthly' }),
     url('/terms', { priority: '0.5', freq: 'monthly' }),
     url('/royalty-free-images', { priority: '0.9', freq: 'weekly' }),
